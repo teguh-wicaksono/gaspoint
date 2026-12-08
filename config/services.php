@@ -14,6 +14,11 @@ return [
     |
     */
 
+    // Kunci Web API proyek Firebase milik aplikasi mobile (google-services.json > current_key).
+    'firebase' => [
+        'api_key' => env('FIREBASE_API_KEY'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

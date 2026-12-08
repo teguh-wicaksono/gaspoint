@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -13,7 +14,7 @@ class Pesanan extends Model
 
     protected $table = 'pesanan';
     protected $primaryKey = 'id_pesanan';
-    protected $fillable = ['nama_pembeli', 'no_hp', 'alamat', 'metode', 'pembayaran', 'tanggal', 'total_harga', 'status', 'menunggu_persetujuan'];
+    protected $fillable = ['nama_pembeli', 'no_hp', 'alamat', 'metode', 'pembayaran', 'tanggal', 'total_harga', 'status', 'menunggu_persetujuan', 'kurir_id', 'firestore_id', 'ringkasan_item'];
     protected $casts = ['tanggal' => 'date', 'menunggu_persetujuan' => 'boolean'];
 
     /** Hanya pesanan yang diantar kurir (bukan beli langsung di toko). */
@@ -34,6 +35,21 @@ class Pesanan extends Model
         return $query->antar()->where('menunggu_persetujuan', false);
     }
 
+    /** Antrean satu kurir: pesanan miliknya + pesanan yang belum ditugaskan ke siapa pun. Selain kurir melihat semuanya. */
+    public function scopeDapatDilihat($query, User $user)
+    {
+        return $user->role === User::ROLE_KURIR
+            ? $query->where(fn ($q) => $q->whereNull('kurir_id')->orWhere('kurir_id', $user->id))
+            : $query;
+    }
+
+    /** Isi pesanan sebagai teks: ringkasan dari mobile, atau gabungan baris detail untuk pesanan web. */
+    public function getRingkasanBarangAttribute(): string
+    {
+        return $this->ringkasan_item
+            ?: $this->detail->map(fn ($d) => ($d->barang->nama_barang ?? 'Barang') . ' x' . $d->jumlah)->implode(', ');
+    }
+
     public function getPembayaranLabelAttribute(): string
     {
         return self::PEMBAYARAN[$this->pembayaran] ?? '-';
@@ -42,6 +58,11 @@ class Pesanan extends Model
     public function getKodeAttribute(): string
     {
         return str_pad($this->id_pesanan, 4, '0', STR_PAD_LEFT);
+    }
+
+    public function kurir(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'kurir_id');
     }
 
     public function detail(): HasMany

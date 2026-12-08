@@ -43,6 +43,19 @@
     @endforeach
 </div>
 
+{{-- Bagikan lokasi ke pengelola --}}
+<div class="card kurir-section shadow-sm mb-3">
+    <div class="card-body d-flex justify-content-between align-items-center gap-3">
+        <div>
+            <div class="fw-bold"><i class="fas fa-location-dot text-warning me-2"></i>Bagikan lokasi ke pengelola</div>
+            <div class="small text-body-secondary" id="lokasi-status">Tidak dibagikan</div>
+        </div>
+        <div class="form-check form-switch fs-4 mb-0">
+            <input class="form-check-input" type="checkbox" role="switch" id="lokasi-switch" aria-label="Bagikan lokasi">
+        </div>
+    </div>
+</div>
+
 {{-- Daftar Pengantaran --}}
 <div class="card kurir-section shadow-sm">
     <div class="card-header d-flex justify-content-between align-items-center">
@@ -56,7 +69,7 @@
         @forelse($pesananAktif as $p)
             @php
                 $diproses = $p->status === 'diproses';
-                $items = $p->detail->map(fn ($d) => ($d->barang->nama_barang ?? 'Barang') . ' x' . $d->jumlah)->implode(', ');
+                $items = $p->ringkasan_barang;
             @endphp
             <div class="delivery-card">
                 <div class="d-flex justify-content-between align-items-start gap-3">
@@ -125,3 +138,54 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+(() => {
+    const sw = document.getElementById('lokasi-switch');
+    const status = document.getElementById('lokasi-status');
+    const url = @json(route('kurir.lokasi'));
+    const token = document.querySelector('meta[name="csrf-token"]').content;
+    const KUNCI = 'bagikanLokasi';
+    let watchId = null, terakhir = 0;
+
+    const kirim = (method, body) => fetch(url, {
+        method,
+        headers: {'X-CSRF-TOKEN': token, 'Content-Type': 'application/json', 'Accept': 'application/json'},
+        body: body ? JSON.stringify(body) : undefined,
+    });
+
+    function mulai() {
+        if (!window.isSecureContext || !navigator.geolocation) {
+            sw.checked = false;
+            status.textContent = 'Berbagi lokasi butuh HTTPS (atau localhost) dan browser yang mendukung GPS';
+            return;
+        }
+        status.textContent = 'Mencari lokasi...';
+        localStorage.setItem(KUNCI, '1');
+        watchId = navigator.geolocation.watchPosition(pos => {
+            if (Date.now() - terakhir < 10000) return; // kirim paling sering tiap 10 detik
+            terakhir = Date.now();
+            kirim('POST', {latitude: pos.coords.latitude, longitude: pos.coords.longitude})
+                .then(r => { status.textContent = r.ok ? 'Lokasi sedang dibagikan' : 'Gagal mengirim lokasi'; })
+                .catch(() => { status.textContent = 'Gagal mengirim lokasi'; });
+        }, err => {
+            matikan();
+            status.textContent = err.code === 1 ? 'Izin lokasi ditolak di browser' : 'Lokasi tidak tersedia';
+        }, {enableHighAccuracy: true, maximumAge: 5000});
+    }
+
+    function matikan() {
+        if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+        localStorage.removeItem(KUNCI);
+        sw.checked = false;
+        status.textContent = 'Tidak dibagikan';
+        kirim('DELETE').catch(() => {});
+    }
+
+    sw.addEventListener('change', () => sw.checked ? mulai() : matikan());
+    if (localStorage.getItem(KUNCI)) { sw.checked = true; mulai(); }
+})();
+</script>
+@endpush

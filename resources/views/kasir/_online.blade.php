@@ -12,7 +12,7 @@
                         <a href="{{ route('pesanan.show', $p) }}" class="fw-semibold text-decoration-none">#{{ $p->kode }} · {{ $p->nama_pembeli }}</a>
                         <span class="badge bg-info text-dark ms-1">{{ $p->pembayaran_label }}</span>
                         <div class="small text-muted">
-                            {{ $p->detail->map(fn ($d) => ($d->barang->nama_barang ?? 'Barang') . ' ×' . $d->jumlah)->implode(', ') }}
+                            {{ $p->ringkasan_barang }}
                         </div>
                         <div class="small"><i class="fas fa-phone me-1"></i>{{ $p->no_hp }} · <i class="fas fa-map-marker-alt me-1"></i>{{ $p->alamat }}</div>
                         <div class="small text-muted">

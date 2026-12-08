@@ -33,10 +33,10 @@ class DashboardController extends Controller
         return view('dashboard', $this->getDashboardData());
     }
 
-    // Antrean pengantaran dipakai bersama semua kurir (pesanan belum punya kolom kurir).
+    // Antrean kurir: pesanan yang ditugaskan kepadanya + pesanan yang belum ditugaskan (dipakai bersama).
     private function getKurirData()
     {
-        $aktif = Pesanan::untukKurir()->with('detail.barang')
+        $aktif = Pesanan::untukKurir()->dapatDilihat(auth()->user())->with('detail.barang')
             ->whereIn('status', ['pending', 'diproses'])
             ->orderBy('tanggal')
             ->orderBy('id_pesanan')
@@ -58,7 +58,7 @@ class DashboardController extends Controller
     public function rute()
     {
         // shortcut: Google Maps hanya menerima 9 waypoint + 1 tujuan, naikkan ke Directions API bila perlu lebih.
-        $stops = Pesanan::untukKurir()->where('status', 'diproses')
+        $stops = Pesanan::untukKurir()->dapatDilihat(auth()->user())->where('status', 'diproses')
             ->orderBy('tanggal')->orderBy('id_pesanan')
             ->limit(10)->get();
 

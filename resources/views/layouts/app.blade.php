@@ -467,6 +467,16 @@
             </li>
 
             @if(Auth::check() && Auth::user()->role === \App\Models\User::ROLE_PENGELOLA)
+                <li class="nav-title">Pengantaran</li>
+
+                <!-- Peta Kurir -->
+                <li class="nav-item">
+                    <a class="nav-link {{ Request::routeIs('kurir.peta*') ? 'active' : '' }}"
+                       href="{{ route('kurir.peta') }}">
+                        <i class="nav-icon fas fa-map-location-dot me-2"></i><span class="nav-label">Peta Kurir</span>
+                    </a>
+                </li>
+
                 <li class="nav-title">Pengaturan</li>
 
                 <!-- Kelola Pengguna -->

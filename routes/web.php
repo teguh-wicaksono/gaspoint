@@ -4,8 +4,10 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KasirController;
+use App\Http\Controllers\LokasiKurirController;
 use App\Http\Controllers\PembeliController;
 use App\Http\Controllers\PesananController;
+use App\Http\Controllers\PesananMobileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StokKeluarController;
 use App\Http\Controllers\StokMasukController;
@@ -23,6 +25,18 @@ Route::middleware('guest')->controller(AuthController::class)->group(function ()
     Route::post('/login', 'login')->name('login.post');
 });
 
+// Kurir aplikasi mobile: tanpa sesi, diautentikasi lewat token Firebase di controller.
+Route::middleware('throttle:30,1')->controller(LokasiKurirController::class)->prefix('kurir/lokasi/mobile')->group(function () {
+    Route::post('/', 'updateMobile')->name('kurir.lokasi.mobile');
+    Route::delete('/', 'destroyMobile')->name('kurir.lokasi.mobile.hapus');
+});
+
+// Pesanan dari mobile dan tugas kurir mobile: token Firebase di controller.
+Route::middleware('throttle:30,1')->controller(PesananMobileController::class)->group(function () {
+    Route::post('/pesanan/mobile', 'store')->name('pesanan.mobile');
+    Route::get('/kurir/penugasan/mobile', 'penugasan')->name('kurir.penugasan.mobile');
+});
+
 // Authenticated
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -33,6 +47,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/online', 'online')->name('online');
     });
     Route::get('/kurir/rute', [DashboardController::class, 'rute'])->middleware('role:kurir,pengelola')->name('kurir.rute');
+    Route::middleware('role:kurir')->controller(LokasiKurirController::class)->group(function () {
+        Route::post('/kurir/lokasi', 'update')->name('kurir.lokasi');
+        Route::delete('/kurir/lokasi', 'destroy')->name('kurir.lokasi.hapus');
+    });
+    Route::middleware('role:pengelola')->controller(LokasiKurirController::class)->group(function () {
+        Route::get('/peta-kurir', 'peta')->name('kurir.peta');
+        Route::get('/peta-kurir/data', 'data')->name('kurir.peta.data');
+    });
     Route::prefix('dashboard')->name('dashboard.')->controller(DashboardController::class)->group(function () {
         Route::get('/notifications', 'notifications')->name('notifications');
         Route::post('/notifications/{notificationId}/read', 'markAsRead')->name('notifications.read');
@@ -56,6 +78,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/{pesanan}', 'show')->name('show');
         Route::post('/{pesanan}/status', 'updateStatus')->name('status');
         Route::post('/{pesanan}/setujui', 'setujui')->middleware('role:kasir,pengelola')->name('setujui');
+        Route::post('/{pesanan}/kurir', 'tugaskanKurir')->middleware('role:kasir,pengelola')->name('kurir');
         Route::delete('/{pesanan}', 'destroy')->name('destroy');
     });
 

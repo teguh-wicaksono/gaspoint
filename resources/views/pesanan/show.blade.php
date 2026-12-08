@@ -28,6 +28,9 @@
                     <dt class="col-sm-4">Alamat</dt><dd class="col-sm-8">{{ $pesanan->alamat }}</dd>
                     <dt class="col-sm-4">Metode</dt><dd class="col-sm-8">{{ $pesanan->metode === 'antar' ? 'Diantar kurir' : 'Beli langsung' }}</dd>
                     <dt class="col-sm-4">Pembayaran</dt><dd class="col-sm-8">{{ $pesanan->pembayaran_label }}</dd>
+                    @if ($pesanan->metode === 'antar')
+                        <dt class="col-sm-4">Kurir</dt><dd class="col-sm-8">{{ $pesanan->kurir->name ?? 'Belum ditugaskan' }}</dd>
+                    @endif
                 </dl>
             </div>
         </div>
@@ -55,6 +58,12 @@
                             <td class="text-end">Rp {{ number_format($d->subtotal, 0, ',', '.') }}</td>
                         </tr>
                     @endforeach
+                    @if ($pesanan->ringkasan_item)
+                        <tr>
+                            <td>1</td>
+                            <td colspan="5">{{ $pesanan->ringkasan_item }} <span class="badge bg-info text-dark ms-1">Pesanan mobile</span></td>
+                        </tr>
+                    @endif
                 </tbody>
                 <tfoot>
                     <tr>
@@ -64,6 +73,26 @@
                 </tfoot>
             </table>
         </div>
+
+        @if ($pesanan->metode === 'antar' && $pesanan->status !== 'selesai' && auth()->user()->hasRole('kasir', 'pengelola'))
+            <form method="POST" action="{{ route('pesanan.kurir', $pesanan) }}" class="row g-2 align-items-end mb-4">
+                @csrf
+                <div class="col-md-5">
+                    <label for="kurir_id" class="form-label fw-semibold">Tugaskan kurir (yang sedang online)</label>
+                    <select name="kurir_id" id="kurir_id" class="form-select" @disabled($kurirOnline->isEmpty()) required>
+                        <option value="">{{ $kurirOnline->isEmpty() ? 'Tidak ada kurir online' : 'Pilih kurir...' }}</option>
+                        @foreach ($kurirOnline as $k)
+                            <option value="{{ $k->id }}" @selected($pesanan->kurir_id === $k->id)>{{ $k->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-primary" @disabled($kurirOnline->isEmpty())>
+                        {{ $pesanan->kurir_id ? 'Ganti kurir' : 'Tugaskan' }}{{ $pesanan->menunggu_persetujuan ? ' & setujui' : '' }}
+                    </button>
+                </div>
+            </form>
+        @endif
 
         <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('pesanan.index') }}" class="btn btn-secondary">Kembali</a>

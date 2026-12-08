@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Barang;
+use App\Models\LokasiKurir;
 use App\Models\Notifikasi;
 use App\Models\Pesanan;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class PesananController extends Controller
 {
@@ -130,11 +133,12 @@ class PesananController extends Controller
     // ===============================
     public function show(Pesanan $pesanan)
     {
-        $pesanan->load('detail.barang');
+        $pesanan->load('detail.barang', 'kurir');
 
         return view('pesanan.show', [
-            'pesanan'    => $pesanan,
-            'nextStatus' => self::NEXT_STATUS[$pesanan->status] ?? null,
+            'pesanan'     => $pesanan,
+            'nextStatus'  => self::NEXT_STATUS[$pesanan->status] ?? null,
+            'kurirOnline' => LokasiKurir::online()->with('user:id,name')->get()->pluck('user')->sortBy('name')->values(),
         ]);
     }
 
@@ -174,6 +178,31 @@ class PesananController extends Controller
         $this->notify($pesanan, 'Pesanan #' . $this->kode($pesanan) . ' disetujui, diteruskan ke kurir');
 
         return back()->with('success', 'Pesanan #' . $this->kode($pesanan) . ' disetujui dan diteruskan ke kurir.');
+    }
+
+    // ===============================
+    // TUGASKAN KURIR: pengelola/kasir menyuruh kurir yang sedang online mengantar (sekaligus menyetujui pesanan)
+    // ===============================
+    public function tugaskanKurir(Request $request, Pesanan $pesanan)
+    {
+        if ($pesanan->metode !== 'antar' || $pesanan->status === 'selesai') {
+            return back()->with('error', 'Hanya pesanan antar yang belum selesai yang bisa diberi kurir.');
+        }
+
+        $kurirId = (int) $request->validate([
+            'kurir_id' => ['required', Rule::exists('users', 'id')->where('role', User::ROLE_KURIR)],
+        ], ['kurir_id.required' => 'Pilih kurir.', 'kurir_id.exists' => 'Kurir tidak ditemukan.'])['kurir_id'];
+
+        $lokasi = LokasiKurir::online()->with('user:id,name')->find($kurirId);
+        if (! $lokasi) {
+            return back()->with('error', 'Kurir ini sedang tidak online (tidak membagikan lokasi).');
+        }
+
+        $pesanan->update(['kurir_id' => $kurirId, 'menunggu_persetujuan' => false]);
+
+        $this->notify($pesanan, 'Pesanan #' . $this->kode($pesanan) . ' ditugaskan ke kurir ' . $lokasi->user->name);
+
+        return back()->with('success', 'Pesanan #' . $this->kode($pesanan) . ' ditugaskan ke ' . $lokasi->user->name . '.');
     }
 
     // ===============================
