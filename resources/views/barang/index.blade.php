@@ -98,12 +98,12 @@
                             <thead class="table-light">
                                 <tr>
                                     <th width="5%" class="text-center">#</th>
-                                    <th>Nama Barang</th>
-                                    <th width="12%" class="text-center">Jenis</th>
-                                    <th width="15%" class="text-end">Harga</th>
-                                    <th width="12%" class="text-center">Stok</th>
-                                    <th width="20%" class="text-end">Total Nilai</th>
-                                    <th width="12%" class="text-center action-buttons">Aksi</th>
+                                    <th style="min-width: 220px;">Nama Barang</th>
+                                    <th width="10%" class="text-center">Jenis</th>
+                                    <th width="14%" class="text-end">Harga</th>
+                                    <th width="11%" class="text-center">Stok</th>
+                                    <th width="15%" class="text-end">Total Nilai</th>
+                                    <th width="11%" class="text-center action-buttons">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>

@@ -19,13 +19,13 @@
 @section('content')
 <div class="row g-3 mb-3">
     <div class="col-6 col-md-3">
-        <div class="card"><div class="card-body py-2">
+        <div class="card shadow-sm h-100"><div class="card-body p-3">
             <div class="text-muted small">Pesanan hari ini</div>
             <div class="fs-4 fw-bold">{{ $pesananHariIni }}</div>
         </div></div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="card"><div class="card-body py-2">
+        <div class="card shadow-sm h-100"><div class="card-body p-3">
             <div class="text-muted small">Omzet hari ini</div>
             <div class="fs-4 fw-bold">Rp {{ number_format($omzetHariIni, 0, ',', '.') }}</div>
         </div></div>
@@ -61,18 +61,20 @@
                             <div class="card produk h-100 {{ $b->stok < 1 ? 'habis' : '' }}"
                                  data-id="{{ $b->id_barang }}" role="button" tabindex="0"
                                  @if($b->stok < 1) aria-disabled="true" @endif>
-                                <div class="card-body text-center p-3">
+                                <div class="card-body text-center p-3 d-flex flex-column">
                                     @if($b->gambar)
                                         <img src="{{ $b->gambar_url }}" alt="{{ $b->nama_barang }}"
-                                             class="rounded-3 object-fit-cover mb-2 mx-auto d-block border" style="width: 88px; height: 88px;">
+                                             class="rounded-3 object-fit-cover mb-2 mx-auto d-block border" style="width: 110px; height: 110px;">
                                     @else
                                         <i class="fas {{ $b->jenis === 'gas' ? 'fa-fire text-danger' : 'fa-water text-primary' }} fa-2x mb-2"></i>
                                     @endif
-                                    <div class="fw-semibold">{{ $b->nama_barang }}</div>
-                                    <div class="text-success fw-bold">Rp {{ number_format($b->harga, 0, ',', '.') }}</div>
-                                    <span class="badge {{ $b->stok < 1 ? 'bg-danger' : ($b->stok < 10 ? 'bg-warning text-dark' : 'bg-secondary') }}">
-                                        {{ $b->stok < 1 ? 'Stok habis' : 'Stok ' . $b->stok }}
-                                    </span>
+                                    <div class="fw-semibold mb-1">{{ $b->nama_barang }}</div>
+                                    <div class="mt-auto pt-1">
+                                        <div class="text-success fw-bold mb-1">Rp {{ number_format($b->harga, 0, ',', '.') }}</div>
+                                        <span class="badge {{ $b->stok < 1 ? 'bg-danger' : ($b->stok < 10 ? 'bg-warning text-dark' : 'bg-secondary') }}">
+                                            {{ $b->stok < 1 ? 'Stok habis' : 'Stok ' . $b->stok }}
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
