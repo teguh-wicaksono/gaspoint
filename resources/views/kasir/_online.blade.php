@@ -19,9 +19,9 @@
                             {{ $p->pembayaran === 'cod' ? 'COD: dibayar ke kurir saat diantar.' : 'Pastikan pembayaran sudah masuk sebelum menyetujui.' }}
                         </div>
                     </div>
-                    <div class="text-end">
+                    <div class="text-sm-end">
                         <div class="fw-bold mb-2">Rp {{ number_format($p->total_harga, 0, ',', '.') }}</div>
-                        <div class="d-flex gap-2 justify-content-end">
+                        <div class="d-flex flex-wrap gap-2 justify-content-start justify-content-sm-end">
                             <form method="POST" action="{{ route('pesanan.setujui', $p) }}">
                                 @csrf
                                 <button class="btn btn-sm btn-success"><i class="fas fa-check me-1"></i>Setujui</button>

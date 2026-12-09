@@ -3,10 +3,12 @@
 @section('title', 'Pesanan Baru')
 
 @section('content')
-<div class="card">
-    <div class="card-header"><strong>Pesanan Baru (Kasir)</strong></div>
+<div class="card shadow-sm">
+    <div class="card-header py-3">
+        <h1 class="h5 fw-bold mb-0"><i class="fas fa-plus-circle me-2 text-success"></i>Pesanan Baru (Kasir)</h1>
+    </div>
 
-    <div class="card-body">
+    <div class="card-body p-4">
         @if ($errors->any())
             <div class="alert alert-danger">
                 <ul class="mb-0">
@@ -67,9 +69,13 @@
                 <i class="fas fa-plus me-1"></i> Tambah barang
             </button>
 
-            <div class="d-flex gap-2">
-                <button class="btn btn-success">Simpan pesanan</button>
-                <a href="{{ route('pesanan.index') }}" class="btn btn-secondary">Kembali</a>
+            <div class="d-flex flex-wrap justify-content-between gap-2 pt-2">
+                <a href="{{ route('pesanan.index') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i> Kembali
+                </a>
+                <button class="btn btn-success px-4">
+                    <i class="fas fa-save me-1"></i> Simpan pesanan
+                </button>
             </div>
         </form>
     </div>

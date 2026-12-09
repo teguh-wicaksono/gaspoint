@@ -21,15 +21,22 @@
             --gradient-primary: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
         }
         
+        html,
+        body {
+            overflow-x: hidden;
+            font-size: 16px;
+            line-height: 1.55;
+        }
+
         body {
             background: var(--gradient-primary);
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             position: relative;
-            overflow: hidden;
+            padding: 16px 0;
         }
         
         body::before {
@@ -122,10 +129,11 @@
         
         .form-control {
             border-radius: 12px;
-            padding: 15px 20px;
+            min-height: 48px;
+            padding: 12px 16px;
             border: 2px solid #e8e8e8;
             transition: all 0.3s;
-            font-size: 15px;
+            font-size: 16px;
             background: #f9f9f9;
         }
         
@@ -149,6 +157,11 @@
             border: 2px solid #e8e8e8;
             border-left: none;
             border-radius: 0 12px 12px 0;
+            min-width: 48px;
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             color: #6c757d;
             transition: all 0.3s;
         }
@@ -163,7 +176,8 @@
             color: white;
             border: none;
             border-radius: 12px;
-            padding: 15px;
+            min-height: 48px;
+            padding: 12px 18px;
             width: 100%;
             font-weight: 600;
             font-size: 16px;

@@ -18,9 +18,9 @@
 
 @section('content')
 <div class="kurir-hero p-4 p-lg-5 mb-4">
-    <div class="small text-white-50 text-uppercase fw-semibold mb-2">Panel Kurir</div>
+    <div class="small text-white text-opacity-75 text-uppercase fw-semibold mb-2">Panel Kurir</div>
     <h1 class="h2 fw-bold mb-2">Halo, {{ Auth::user()->name }}!</h1>
-    <p class="mb-0 text-white-50">Kelola pengantaran pesanan gas dan galon.</p>
+    <p class="mb-0 text-white text-opacity-75">Kelola pengantaran pesanan gas dan galon.</p>
 </div>
 
 {{-- Statistik Kurir --}}
@@ -58,9 +58,9 @@
 
 {{-- Daftar Pengantaran --}}
 <div class="card kurir-section shadow-sm">
-    <div class="card-header d-flex justify-content-between align-items-center">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div><h2 class="h6 fw-bold mb-1">Daftar Pengantaran</h2><div class="small text-body-secondary">Pesanan yang belum selesai diantar</div></div>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
             <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Menunggu: {{ $menunggu }}</span>
             <span class="badge bg-primary"><i class="fas fa-truck me-1"></i>Diantar: {{ $diantar }}</span>
         </div>
@@ -72,7 +72,7 @@
                 $items = $p->ringkasan_barang;
             @endphp
             <div class="delivery-card">
-                <div class="d-flex justify-content-between align-items-start gap-3">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-start gap-3">
                     <div>
                         <span class="badge {{ $diproses ? 'bg-primary' : 'bg-warning text-dark' }} mb-2">
                             <i class="fas {{ $diproses ? 'fa-truck' : 'fa-clock' }} me-1"></i>{{ $diproses ? 'Sedang diantar' : 'Menunggu' }}
@@ -91,9 +91,9 @@
                             <p class="small text-body-secondary mb-0"><i class="fas fa-box me-1"></i>{{ $items }}</p>
                         @endif
                     </div>
-                    <div class="text-end">
+                    <div class="d-flex flex-row flex-sm-column justify-content-between align-items-center align-items-sm-end gap-2 text-sm-end pt-2 pt-sm-0 border-top border-sm-0">
                         <div class="fw-bold">Rp {{ number_format($p->total_harga, 0, ',', '.') }}</div>
-                        <form method="POST" action="{{ route('pesanan.status', $p) }}" class="mt-2">
+                        <form method="POST" action="{{ route('pesanan.status', $p) }}" class="mt-sm-2">
                             @csrf
                             <button type="submit" class="btn btn-sm {{ $diproses ? 'btn-success' : 'btn-primary' }}">
                                 <i class="fas {{ $diproses ? 'fa-check' : 'fa-route' }} me-1"></i>{{ $diproses ? 'Selesai' : 'Antar' }}

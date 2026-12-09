@@ -18,9 +18,9 @@
 <div class="admin-hero p-4 p-lg-5 mb-4">
     <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
         <div>
-            <div class="small text-white-50 text-uppercase fw-semibold mb-2">Panel pengelolaan</div>
+            <div class="small text-white text-opacity-75 text-uppercase fw-semibold mb-2">Panel pengelolaan</div>
             <h1 class="h2 fw-bold mb-2">Ringkasan operasional</h1>
-            <p class="mb-0 text-white-50">Pantau pendapatan, pergerakan stok, dan pesanan dalam satu tempat.</p>
+            <p class="mb-0 text-white text-opacity-75">Pantau pendapatan, pergerakan stok, dan pesanan dalam satu tempat.</p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
             <a href="{{ route('stok.masuk.create') }}" class="btn btn-light text-success fw-semibold">

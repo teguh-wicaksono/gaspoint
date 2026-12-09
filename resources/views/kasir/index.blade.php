@@ -43,14 +43,14 @@
     {{-- Kiri: pilih barang --}}
     <div class="col-lg-7">
         <div class="card">
-            <div class="card-header d-flex flex-wrap gap-2 align-items-center">
-                <strong class="me-auto"><i class="fas fa-box-open me-1"></i> Pilih Barang</strong>
-                <div class="btn-group btn-group-sm" role="group" id="filter-jenis">
+            <div class="card-header d-flex flex-wrap gap-2 align-items-center py-3">
+                <h1 class="h5 fw-bold mb-0 me-auto"><i class="fas fa-box-open me-1 text-success"></i> Pilih Barang</h1>
+                <div class="btn-group" role="group" id="filter-jenis">
                     <button type="button" class="btn btn-outline-success active" data-jenis="">Semua</button>
                     <button type="button" class="btn btn-outline-success" data-jenis="gas">Gas</button>
                     <button type="button" class="btn btn-outline-success" data-jenis="galon">Galon</button>
                 </div>
-                <input type="search" id="cari" class="form-control form-control-sm" style="max-width:180px"
+                <input type="search" id="cari" class="form-control flex-grow-1 flex-sm-grow-0" style="min-width: 160px; max-width: 220px;"
                        placeholder="Cari barang…" aria-label="Cari barang">
             </div>
             <div class="card-body">
@@ -111,13 +111,13 @@
                         <input type="text" id="nama_pembeli" name="nama_pembeli" value="{{ old('nama_pembeli') }}"
                                class="form-control" maxlength="100">
                     </div>
-                    <div class="row g-2 mb-2">
-                        <div class="col-6">
+                    <div class="row g-2 mb-3">
+                        <div class="col-12 col-sm-6">
                             <label class="form-label small mb-1" for="no_hp">No. HP (opsional)</label>
                             <input type="text" id="no_hp" name="no_hp" value="{{ old('no_hp') }}"
                                    class="form-control" maxlength="20">
                         </div>
-                        <div class="col-6">
+                        <div class="col-12 col-sm-6">
                             <label class="form-label small mb-1" for="tanggal">Tanggal</label>
                             <input type="date" id="tanggal" name="tanggal" value="{{ old('tanggal', now()->toDateString()) }}"
                                    class="form-control" required>
@@ -139,14 +139,14 @@
             <div class="card-header"><strong>Pesanan Terbaru</strong></div>
             <ul class="list-group list-group-flush">
                 @forelse($terbaru as $p)
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        <a href="{{ route('pesanan.show', $p) }}" class="text-decoration-none">
+                    <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <a href="{{ route('pesanan.show', $p) }}" class="text-decoration-none fw-medium">
                             #{{ str_pad($p->id_pesanan, 4, '0', STR_PAD_LEFT) }} · {{ $p->nama_pembeli }}
                         </a>
-                        <span class="small">
-                            Rp {{ number_format($p->total_harga, 0, ',', '.') }}
-                            <span class="badge {{ $p->metode === 'antar' ? 'bg-warning text-dark' : 'bg-success' }} ms-1">{{ $p->metode === 'antar' ? 'Antar' : 'Langsung' }}</span>
-                            <span class="badge {{ $p->menunggu_persetujuan ? 'bg-danger' : 'bg-secondary' }} ms-1">{{ $p->menunggu_persetujuan ? 'menunggu persetujuan' : $p->status }}</span>
+                        <span class="small d-flex flex-wrap align-items-center gap-1">
+                            <span class="fw-semibold">Rp {{ number_format($p->total_harga, 0, ',', '.') }}</span>
+                            <span class="badge {{ $p->metode === 'antar' ? 'bg-warning text-dark' : 'bg-success' }}">{{ $p->metode === 'antar' ? 'Antar' : 'Langsung' }}</span>
+                            <span class="badge {{ $p->menunggu_persetujuan ? 'bg-danger' : 'bg-secondary' }}">{{ $p->menunggu_persetujuan ? 'menunggu persetujuan' : $p->status }}</span>
                         </span>
                     </li>
                 @empty

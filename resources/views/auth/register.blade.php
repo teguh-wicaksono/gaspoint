@@ -13,6 +13,13 @@
             --gradient-primary: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
         }
         
+        html,
+        body {
+            overflow-x: hidden;
+            font-size: 16px;
+            line-height: 1.55;
+        }
+
         body {
             background: var(--gradient-primary);
             min-height: 100vh;
@@ -21,7 +28,7 @@
             justify-content: center;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             position: relative;
-            overflow-x: hidden;
+            padding: 16px 0;
         }
         
         .register-container {
@@ -102,10 +109,11 @@
         
         .form-control {
             border-radius: 12px;
-            padding: 14px 18px;
+            min-height: 48px;
+            padding: 12px 16px;
             border: 2px solid #e8e8e8;
             transition: all 0.3s;
-            font-size: 15px;
+            font-size: 16px;
             background: #f9f9f9;
         }
         
@@ -129,6 +137,11 @@
             border: 2px solid #e8e8e8;
             border-left: none;
             border-radius: 0 12px 12px 0;
+            min-width: 48px;
+            min-height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             color: #6c757d;
             transition: all 0.3s;
         }
@@ -143,7 +156,8 @@
             color: white;
             border: none;
             border-radius: 12px;
-            padding: 15px;
+            min-height: 48px;
+            padding: 12px 18px;
             width: 100%;
             font-weight: 600;
             font-size: 16px;
@@ -315,7 +329,7 @@
                 <!-- Role Selection -->
                 <div class="mb-3">
                     <label class="form-label fw-medium">Daftar Sebagai</label>
-                    <div class="d-flex gap-2">
+                    <div class="d-flex flex-wrap gap-2">
                         <div class="form-check flex-fill">
                             <input class="form-check-input" type="radio" name="role" id="role_admin" value="admin" {{ old('role', 'admin') == 'admin' ? 'checked' : '' }}>
                             <label class="form-check-label" for="role_admin">

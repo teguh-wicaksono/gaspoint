@@ -14,6 +14,13 @@
             --light-bg: #f8f9fc;
         }
         
+        html,
+        body {
+            overflow-x: hidden;
+            font-size: 16px;
+            line-height: 1.55;
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #f8f9fc 0%, #e3e6f0 100%);
@@ -108,46 +115,61 @@
         .btn-kurir {
             background: #e67e22;
             border: none;
-            padding: 12px 30px;
+            min-height: 48px;
+            padding: 12px 18px;
             border-radius: 10px;
+            font-size: 1rem;
             font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             transition: all 0.3s;
             color: white;
         }
         
         .btn-kurir:hover {
             background: #cf6d17;
-            transform: scale(1.05);
+            transform: scale(1.03);
             color: white;
         }
         
         .btn-pedagang {
             background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
             border: none;
-            padding: 12px 30px;
+            min-height: 48px;
+            padding: 12px 18px;
             border-radius: 10px;
+            font-size: 1rem;
             font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             transition: all 0.3s;
             color: white;
         }
         
         .btn-pedagang:hover {
-            transform: scale(1.05);
+            transform: scale(1.03);
             color: white;
         }
 
         .btn-pembeli {
             background: linear-gradient(135deg, #1a3a5c 0%, #2980b9 100%);
             border: none;
-            padding: 12px 30px;
+            min-height: 48px;
+            padding: 12px 18px;
             border-radius: 10px;
+            font-size: 1rem;
             font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             transition: all 0.3s;
             color: white;
         }
 
         .btn-pembeli:hover {
-            transform: scale(1.05);
+            transform: scale(1.03);
             color: white;
         }
         
@@ -360,7 +382,7 @@
             <!-- Kurir -->
             <div class="col-md-6 col-lg-4">
                 <div class="card card-option">
-                    <div class="card-body text-center p-5">
+                    <div class="card-body text-center p-4 p-xl-5 d-flex flex-column">
                         <div class="card-icon icon-kurir">
                             <i class="bi bi-truck"></i>
                         </div>
@@ -371,7 +393,7 @@
 
                         <div class="mb-4 text-start">
                             <h6 class="fw-bold">Fitur Kurir:</h6>
-                            <ul class="feature-list list-unstyled">
+                            <ul class="feature-list list-unstyled mb-0">
                                 <li><i class="bi bi-check-circle"></i> Daftar pesanan yang perlu diantar</li>
                                 <li><i class="bi bi-check-circle"></i> Alamat dan nomor HP pembeli</li>
                                 <li><i class="bi bi-check-circle"></i> Buka lokasi pengantaran di peta</li>
@@ -379,13 +401,15 @@
                             </ul>
                         </div>
 
-                        <a href="{{ route('login', ['sebagai' => 'kurir']) }}" class="btn btn-kurir btn-lg w-100">
-                            <i class="bi bi-box-arrow-in-right me-2"></i>Masuk sebagai Kurir
-                        </a>
+                        <div class="mt-auto pt-3">
+                            <a href="{{ route('login', ['sebagai' => 'kurir']) }}" class="btn btn-kurir btn-lg w-100">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Masuk sebagai Kurir
+                            </a>
 
-                        <p class="text-muted mt-3 small mb-0">
-                            Akun kurir dibuat oleh pengelola.
-                        </p>
+                            <p class="text-muted mt-3 small mb-0">
+                                Akun kurir dibuat oleh pengelola.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -393,7 +417,7 @@
             <!-- Pengelola -->
             <div class="col-md-6 col-lg-4">
                 <div class="card card-option">
-                    <div class="card-body text-center p-5">
+                    <div class="card-body text-center p-4 p-xl-5 d-flex flex-column">
                         <div class="card-icon icon-pedagang">
                             <i class="bi bi-shop"></i>
                         </div>
@@ -404,7 +428,7 @@
                         
                         <div class="mb-4 text-start">
                             <h6 class="fw-bold">Fitur Pengelolaan:</h6>
-                            <ul class="feature-list list-unstyled">
+                            <ul class="feature-list list-unstyled mb-0">
                                 <li><i class="bi bi-check-circle"></i> Kelola barang masuk dan keluar</li>
                                 <li><i class="bi bi-check-circle"></i> Kelola data gas dan galon</li>
                                 <li><i class="bi bi-check-circle"></i> Pantau pesanan terbaru</li>
@@ -412,14 +436,16 @@
                             </ul>
                         </div>
                         
-                        <a href="{{ route('login') }}" class="btn btn-pedagang btn-lg w-100">
-                            <i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke Dashboard
-                        </a>
-                        
-                        <p class="text-muted mt-3 small mb-0">
-                            <i class="bi bi-shield-lock me-1"></i>
-                            Hanya pengelola toko yang terdaftar
-                        </p>
+                        <div class="mt-auto pt-3">
+                            <a href="{{ route('login') }}" class="btn btn-pedagang btn-lg w-100">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke Dashboard
+                            </a>
+                            
+                            <p class="text-muted mt-3 small mb-0">
+                                <i class="bi bi-shield-lock me-1"></i>
+                                Hanya pengelola toko yang terdaftar
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -427,7 +453,7 @@
             <!-- Pembeli -->
             <div class="col-md-6 col-lg-4">
                 <div class="card card-option">
-                    <div class="card-body text-center p-5">
+                    <div class="card-body text-center p-4 p-xl-5 d-flex flex-column">
                         <div class="card-icon icon-pembeli">
                             <i class="bi bi-person"></i>
                         </div>
@@ -436,9 +462,15 @@
                             Pesan gas dan galon lewat formulir tanpa perlu login. Bayar COD, transfer, atau QRIS; pesanan diperiksa kasir lalu diantar kurir.
                         </p>
 
-                        <a href="{{ route('dashboard.pembeli') }}" class="btn btn-pembeli btn-lg w-100">
-                            <i class="bi bi-box-arrow-in-right me-2"></i>Masuk sebagai Pembeli
-                        </a>
+                        <div class="mt-auto pt-3">
+                            <a href="{{ route('dashboard.pembeli') }}" class="btn btn-pembeli btn-lg w-100">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Masuk sebagai Pembeli
+                            </a>
+
+                            <p class="mt-3 small mb-0 invisible" aria-hidden="true">
+                                &nbsp;
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>

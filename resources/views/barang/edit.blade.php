@@ -5,24 +5,24 @@
 
 @section('content')
 <div class="row">
-    <div class="col-md-8 offset-md-2">
-        <div class="card">
-            <div class="card-header">
-                <strong>Edit Barang</strong>
+    <div class="col-12 col-lg-8 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-header py-3">
+                <h1 class="h5 fw-bold mb-0"><i class="fas fa-edit me-2 text-primary"></i>Edit Barang</h1>
             </div>
-            <div class="card-body">
+            <div class="card-body p-4">
                 <form action="{{ route('barang.update', $barang->id_barang) }}" method="POST">
                     @csrf
                     @method('PUT')
 
-                    <div class="mb-3">
+                    <div class="mb-4">
                         <label class="form-label">Nama Barang *</label>
                         <input type="text" name="nama_barang"
                                class="form-control"
                                value="{{ $barang->nama_barang }}" required>
                     </div>
 
-                    <div class="mb-3">
+                    <div class="mb-4">
                         <label class="form-label">Jenis *</label>
                         <select name="jenis" class="form-select" required>
                             <option value="gas" {{ $barang->jenis == 'gas' ? 'selected' : '' }}>Gas</option>
@@ -30,7 +30,7 @@
                         </select>
                     </div>
 
-                    <div class="mb-3">
+                    <div class="mb-4">
                         <label class="form-label">Harga *</label>
                         <input type="number" name="harga"
                                class="form-control"
@@ -38,18 +38,22 @@
                     </div>
 
                     <!-- 🔒 STOK READ ONLY -->
-                    <div class="mb-3">
+                    <div class="mb-4">
                         <label class="form-label">Stok Saat Ini</label>
-                        <input type="number" class="form-control"
+                        <input type="number" class="form-control bg-light"
                                value="{{ $barang->stok }}" readonly>
-                        <small class="text-muted">
+                        <small class="text-muted d-block mt-1">
                             Stok diubah melalui menu Stok Masuk / Keluar
                         </small>
                     </div>
 
-                    <div class="d-flex justify-content-between">
-                        <a href="{{ route('barang.index') }}" class="btn btn-secondary">Kembali</a>
-                        <button class="btn btn-primary">Update</button>
+                    <div class="d-flex flex-wrap justify-content-between gap-2 pt-2">
+                        <a href="{{ route('barang.index') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i> Kembali
+                        </a>
+                        <button class="btn btn-primary px-4">
+                            <i class="fas fa-save me-1"></i> Update
+                        </button>
                     </div>
                 </form>
             </div>
