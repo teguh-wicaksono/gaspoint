@@ -11,5 +11,20 @@ class Barang extends Model
 
     protected $table = 'barang';
     protected $primaryKey = 'id_barang';
-    protected $fillable = ['nama_barang', 'jenis', 'harga', 'stok'];
+    protected $fillable = ['nama_barang', 'jenis', 'harga', 'stok', 'gambar'];
+
+    public function getGambarUrlAttribute(): ?string
+    {
+        if (!$this->gambar) {
+            return null;
+        }
+        if (str_starts_with($this->gambar, 'barang/') && file_exists(public_path('images/' . $this->gambar))) {
+            return asset('images/' . $this->gambar);
+        }
+        if (file_exists(public_path($this->gambar))) {
+            return asset($this->gambar);
+        }
+
+        return asset('storage/' . $this->gambar);
+    }
 }

@@ -119,7 +119,12 @@
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <div class="flex-shrink-0 me-2">
-                                                <i class="fas fa-{{ $barang->jenis == 'gas' ? 'fire' : 'wine-bottle' }} text-{{ $barang->jenis == 'gas' ? 'warning' : 'info' }}"></i>
+                                                @if($barang->gambar)
+                                                    <img src="{{ $barang->gambar_url }}" alt="{{ $barang->nama_barang }}"
+                                                         class="rounded object-fit-cover border" style="width: 40px; height: 40px;">
+                                                @else
+                                                    <i class="fas fa-{{ $barang->jenis == 'gas' ? 'fire' : 'wine-bottle' }} text-{{ $barang->jenis == 'gas' ? 'warning' : 'info' }}"></i>
+                                                @endif
                                             </div>
                                             <div class="flex-grow-1">
                                                 <strong>{{ $barang->nama_barang }}</strong>

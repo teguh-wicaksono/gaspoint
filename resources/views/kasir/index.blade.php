@@ -62,7 +62,12 @@
                                  data-id="{{ $b->id_barang }}" role="button" tabindex="0"
                                  @if($b->stok < 1) aria-disabled="true" @endif>
                                 <div class="card-body text-center p-3">
-                                    <i class="fas {{ $b->jenis === 'gas' ? 'fa-fire text-danger' : 'fa-water text-primary' }} fa-2x mb-2"></i>
+                                    @if($b->gambar)
+                                        <img src="{{ $b->gambar_url }}" alt="{{ $b->nama_barang }}"
+                                             class="rounded-3 object-fit-cover mb-2 mx-auto d-block border" style="width: 88px; height: 88px;">
+                                    @else
+                                        <i class="fas {{ $b->jenis === 'gas' ? 'fa-fire text-danger' : 'fa-water text-primary' }} fa-2x mb-2"></i>
+                                    @endif
                                     <div class="fw-semibold">{{ $b->nama_barang }}</div>
                                     <div class="text-success fw-bold">Rp {{ number_format($b->harga, 0, ',', '.') }}</div>
                                     <span class="badge {{ $b->stok < 1 ? 'bg-danger' : ($b->stok < 10 ? 'bg-warning text-dark' : 'bg-secondary') }}">

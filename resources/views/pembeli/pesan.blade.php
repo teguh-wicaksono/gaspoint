@@ -79,7 +79,12 @@
             <ul class="list-group list-group-flush">
                 @forelse($barangs as $b)
                     <li class="list-group-item d-flex align-items-center gap-3 py-3">
-                        <i class="bi {{ $b->jenis === 'gas' ? 'bi-fire text-danger' : 'bi-droplet-fill text-primary' }} fs-3"></i>
+                        @if($b->gambar)
+                            <img src="{{ $b->gambar_url }}" alt="{{ $b->nama_barang }}"
+                                 class="rounded-3 object-fit-cover flex-shrink-0 border" style="width: 64px; height: 64px;">
+                        @else
+                            <i class="bi {{ $b->jenis === 'gas' ? 'bi-fire text-danger' : 'bi-droplet-fill text-primary' }} fs-3"></i>
+                        @endif
                         <div class="flex-grow-1">
                             <label class="fw-semibold" for="jumlah-{{ $b->id_barang }}">{{ $b->nama_barang }}</label>
                             <div class="small text-body-secondary">
