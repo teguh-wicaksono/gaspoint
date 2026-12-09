@@ -706,7 +706,15 @@
                         @hasSection('breadcrumb-items')
                             @yield('breadcrumb-items')
                         @else
-                            <li class="breadcrumb-item active">{{ $breadcrumb ?? 'Dashboard' }}</li>
+                            @hasSection('breadcrumb')
+                                <li class="breadcrumb-item active">@yield('breadcrumb')</li>
+                            @else
+                                @hasSection('title')
+                                    <li class="breadcrumb-item active">@yield('title')</li>
+                                @else
+                                    <li class="breadcrumb-item active">{{ $breadcrumb ?? 'Dashboard' }}</li>
+                                @endif
+                            @endif
                         @endif
                     </ol>
                 </nav>
