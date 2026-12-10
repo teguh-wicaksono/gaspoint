@@ -27,15 +27,15 @@
     </div>
 
     <div class="card shadow-sm border-0">
-        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-            <h5 class="mb-0">
-                <i class="fas fa-users-cog me-2 text-primary"></i><strong>Kelola Pengguna</strong>
-            </h5>
-            <div>
-                <a href="{{ route('pengguna.index') }}" class="btn btn-outline-secondary btn-sm me-2">
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h1 class="h5 fw-bold mb-0">
+                <i class="fas fa-users-cog me-2 text-primary"></i>Kelola Pengguna
+            </h1>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('pengguna.index') }}" class="btn btn-outline-secondary">
                     <i class="fas fa-times me-1"></i> Reset
                 </a>
-                <a href="{{ route('pengguna.create') }}" class="btn btn-primary btn-sm">
+                <a href="{{ route('pengguna.create') }}" class="btn btn-primary">
                     <i class="fas fa-user-plus me-1"></i> Tambah Pengguna
                 </a>
             </div>
@@ -43,20 +43,20 @@
 
         <div class="card-body border-bottom bg-light">
             <form method="GET" class="row g-2">
-                <div class="col-md-6">
-                    <input type="text" name="search" class="form-control form-control-sm"
+                <div class="col-12 col-md-6">
+                    <input type="text" name="search" class="form-control"
                            placeholder="Cari nama atau email..." value="{{ $filters['search'] }}">
                 </div>
-                <div class="col-md-4">
-                    <select name="role" class="form-select form-select-sm">
+                <div class="col-12 col-sm-6 col-md-4">
+                    <select name="role" class="form-select">
                         <option value="">Semua Role</option>
                         @foreach($roles as $value => $label)
                             <option value="{{ $value }}" {{ $filters['role'] === $value ? 'selected' : '' }}>{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                <div class="col-12 col-sm-6 col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
                         <i class="fas fa-search me-1"></i> Filter
                     </button>
                 </div>

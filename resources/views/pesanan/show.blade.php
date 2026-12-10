@@ -8,14 +8,14 @@
     $badge = $pesanan->menunggu_persetujuan ? 'bg-danger' : ($pesanan->status === 'selesai' ? 'bg-success' : ($pesanan->status === 'diproses' ? 'bg-warning text-dark' : 'bg-secondary'));
 @endphp
 
-<div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <strong>Pesanan #{{ $kode }}</strong>
+<div class="card shadow-sm">
+    <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h1 class="h5 fw-bold mb-0"><i class="fas fa-receipt me-2 text-success"></i>Pesanan #{{ $kode }}</h1>
         <span class="badge {{ $badge }}">{{ $pesanan->menunggu_persetujuan ? 'Menunggu persetujuan' : ucfirst($pesanan->status) }}</span>
     </div>
 
-    <div class="card-body">
-        <div class="row mb-4">
+    <div class="card-body p-4">
+        <div class="row g-3 bg-light rounded-3 p-3 mb-4">
             <div class="col-md-6">
                 <dl class="row mb-0">
                     <dt class="col-sm-4">Pembeli</dt><dd class="col-sm-8">{{ $pesanan->nama_pembeli }}</dd>
@@ -94,8 +94,10 @@
             </form>
         @endif
 
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('pesanan.index') }}" class="btn btn-secondary">Kembali</a>
+        <div class="d-flex flex-wrap gap-2 pt-2">
+            <a href="{{ route('pesanan.index') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Kembali
+            </a>
 
             @if ($pesanan->menunggu_persetujuan)
                 @if (auth()->user()->hasRole('kasir', 'pengelola'))

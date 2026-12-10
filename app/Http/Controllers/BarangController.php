@@ -6,6 +6,9 @@ use Illuminate\Http\Request;
 use App\Models\Barang;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class BarangController extends Controller
@@ -41,7 +44,7 @@ class BarangController extends Controller
     private function getBarangData(Request $request)
     {
         // Start with optimized query
-        $query = Barang::select(['id_barang', 'nama_barang', 'jenis', 'harga', 'stok', 'created_at']);
+        $query = Barang::select(['id_barang', 'nama_barang', 'jenis', 'harga', 'stok', 'gambar', 'created_at']);
         
         // Search functionality - use exact match first for better performance
         if ($request->has('search') && $request->search) {
@@ -116,6 +119,7 @@ class BarangController extends Controller
             'jenis'       => ['required', Rule::in(['gas', 'galon'])],
             'harga'       => 'required|numeric|min:0|max:999999999',
             'stok'        => 'required|integer|min:0|max:999999',
+            'gambar'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
             'nama_barang.required' => 'Nama barang harus diisi',
             'nama_barang.max'      => 'Nama barang maksimal 50 karakter',
@@ -130,16 +134,22 @@ class BarangController extends Controller
             'stok.integer'         => 'Stok harus berupa angka bulat',
             'stok.min'             => 'Stok tidak boleh negatif',
             'stok.max'             => 'Stok terlalu besar',
+            'gambar.image'         => 'File harus berupa gambar',
+            'gambar.mimes'         => 'Format gambar harus JPG, PNG, atau WebP',
+            'gambar.max'           => 'Ukuran gambar maksimal 2 MB',
         ]);
 
         try {
             DB::beginTransaction();
+
+            $gambarPath = $this->simpanGambar($request);
             
             Barang::create([
                 'nama_barang' => $validated['nama_barang'],
                 'jenis'       => $validated['jenis'],
                 'harga'       => $validated['harga'],
                 'stok'        => $validated['stok'],
+                'gambar'      => $gambarPath,
             ]);
             
             DB::commit();
@@ -171,13 +181,15 @@ class BarangController extends Controller
     public function update(Request $request, Barang $barang)
     {
         $validated = $request->validate([
-            'nama_barang' => [
+            'nama_barang'  => [
                 'required',
                 'max:50',
                 Rule::unique('barang', 'nama_barang')->ignore($barang->id_barang, 'id_barang')
             ],
-            'jenis'       => ['required', Rule::in(['gas', 'galon'])],
-            'harga'       => 'required|numeric|min:0|max:999999999',
+            'jenis'        => ['required', Rule::in(['gas', 'galon'])],
+            'harga'        => 'required|numeric|min:0|max:999999999',
+            'gambar'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'hapus_gambar' => 'nullable|boolean',
         ], [
             'nama_barang.required' => 'Nama barang harus diisi',
             'nama_barang.max'      => 'Nama barang maksimal 50 karakter',
@@ -188,15 +200,31 @@ class BarangController extends Controller
             'harga.numeric'        => 'Harga harus berupa angka',
             'harga.min'            => 'Harga tidak boleh negatif',
             'harga.max'            => 'Harga terlalu besar',
+            'gambar.image'         => 'File harus berupa gambar',
+            'gambar.mimes'         => 'Format gambar harus JPG, PNG, atau WebP',
+            'gambar.max'           => 'Ukuran gambar maksimal 2 MB',
         ]);
 
         try {
             DB::beginTransaction();
+
+            $gambarPath = $barang->gambar;
+            if ($request->boolean('hapus_gambar') && $gambarPath) {
+                $this->hapusFileGambar($gambarPath);
+                $gambarPath = null;
+            }
+            if ($request->hasFile('gambar')) {
+                if ($gambarPath) {
+                    $this->hapusFileGambar($gambarPath);
+                }
+                $gambarPath = $this->simpanGambar($request);
+            }
             
             $barang->update([
                 'nama_barang' => $validated['nama_barang'],
                 'jenis'       => $validated['jenis'],
                 'harga'       => $validated['harga'],
+                'gambar'      => $gambarPath,
             ]);
             
             DB::commit();
@@ -242,7 +270,11 @@ class BarangController extends Controller
         try {
             DB::beginTransaction();
             
+            $gambarPath = $barang->gambar;
             $barang->delete();
+            if ($gambarPath) {
+                $this->hapusFileGambar($gambarPath);
+            }
             
             DB::commit();
             
@@ -294,5 +326,31 @@ class BarangController extends Controller
     {
         // Clear only barang index cache
         Cache::forget('barang_stats');
+    }
+
+    private function simpanGambar(Request $request): ?string
+    {
+        if (!$request->hasFile('gambar')) {
+            return null;
+        }
+
+        $file = $request->file('gambar');
+        $dir = public_path('images/barang');
+        File::ensureDirectoryExists($dir);
+
+        $filename = Str::uuid() . '.' . $file->getClientOriginalExtension();
+        $file->move($dir, $filename);
+
+        return 'images/barang/' . $filename;
+    }
+
+    private function hapusFileGambar(string $path): void
+    {
+        if (file_exists(public_path($path))) {
+            File::delete(public_path($path));
+        }
+        if (Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
+        }
     }
 }

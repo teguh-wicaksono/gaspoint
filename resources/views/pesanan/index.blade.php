@@ -7,21 +7,21 @@
     $badge = fn ($s) => $s === 'selesai' ? 'bg-success' : ($s === 'diproses' ? 'bg-warning text-dark' : 'bg-secondary');
 @endphp
 
-<div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <strong>Pesanan Kasir</strong>
-        <a href="{{ route('pesanan.create') }}" class="btn btn-success btn-sm">
+<div class="card shadow-sm">
+    <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h1 class="h5 fw-bold mb-0"><i class="fas fa-cash-register me-2 text-success"></i>Pesanan Kasir</h1>
+        <a href="{{ route('pesanan.create') }}" class="btn btn-success">
             <i class="fas fa-plus me-1"></i> Pesanan Baru
         </a>
     </div>
 
     <div class="card-body">
         <form method="GET" action="{{ route('pesanan.index') }}" class="row g-2 mb-3">
-            <div class="col-md-5">
+            <div class="col-12 col-md-5">
                 <input type="text" name="search" value="{{ request('search') }}" class="form-control"
                        placeholder="Cari nama pembeli, no. HP, atau nomor pesanan">
             </div>
-            <div class="col-md-3">
+            <div class="col-12 col-sm-6 col-md-3">
                 <select name="status" class="form-select">
                     <option value="">Semua status</option>
                     @foreach (['pending' => 'Pending', 'diproses' => 'Diproses', 'selesai' => 'Selesai'] as $val => $label)
@@ -29,17 +29,17 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-12 col-sm-6 col-md-2">
                 <input type="date" name="tanggal" value="{{ request('tanggal') }}" class="form-control">
             </div>
-            <div class="col-md-2 d-flex gap-2">
+            <div class="col-12 col-md-2 d-flex gap-2">
                 <button class="btn btn-primary flex-fill">Cari</button>
                 <a href="{{ route('pesanan.index') }}" class="btn btn-outline-secondary">Reset</a>
             </div>
         </form>
 
         <div class="table-responsive">
-            <table class="table table-bordered align-middle">
+            <table class="table table-hover align-middle">
                 <thead class="table-light">
                     <tr>
                         <th>No. Pesanan</th>

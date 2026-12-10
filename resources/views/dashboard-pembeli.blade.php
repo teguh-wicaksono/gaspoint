@@ -36,9 +36,9 @@
 <div class="pembeli-hero p-4 p-lg-5 mb-4">
     <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
         <div>
-            <div class="small text-white-50 text-uppercase fw-semibold mb-2">Panel Pembeli</div>
+            <div class="small text-white text-opacity-75 text-uppercase fw-semibold mb-2">Panel Pembeli</div>
             <h1 class="h2 fw-bold mb-2">Selamat datang, {{ Auth::user()?->name ?? 'Pembeli' }}!</h1>
-            <p class="mb-0 text-white-50">Pesan gas dan galon dengan mudah dan cepat.</p>
+            <p class="mb-0 text-white text-opacity-75">Pesan gas dan galon dengan mudah dan cepat.</p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
             <button class="btn btn-light text-primary fw-semibold" disabled>

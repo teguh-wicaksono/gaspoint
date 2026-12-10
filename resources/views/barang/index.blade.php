@@ -30,12 +30,11 @@
     <div class="row mb-4">
         <div class="col-12">
             <div class="card shadow-sm border-0">
-                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
                     <div>
-                        <h5 class="mb-0">
-                            <i class="fas fa-boxes me-2 text-primary"></i>
-                            <strong>Data Barang</strong>
-                        </h5>
+                        <h1 class="h4 fw-bold mb-1">
+                            <i class="fas fa-boxes me-2 text-primary"></i>Data Barang
+                        </h1>
                         @if($stats['total_barang'] > 0)
                         <small class="text-muted">
                             Total: {{ $stats['total_barang'] }} barang | 
@@ -44,11 +43,11 @@
                         </small>
                         @endif
                     </div>
-                    <div>
-                        <button type="button" onclick="clearFilters()" class="btn btn-outline-secondary btn-sm me-2">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" onclick="clearFilters()" class="btn btn-outline-secondary">
                             <i class="fas fa-times me-1"></i> Clear Filters
                         </button>
-                        <a href="{{ route('barang.create') }}" class="btn btn-primary btn-sm">
+                        <a href="{{ route('barang.create') }}" class="btn btn-primary">
                             <i class="fas fa-plus-circle me-1"></i> Tambah Barang
                         </a>
                     </div>
@@ -57,34 +56,34 @@
                 <!-- Filters -->
                 <div class="card-body border-bottom bg-light">
                     <form method="GET" class="row g-2">
-                        <div class="col-md-4">
-                            <input type="text" name="search" class="form-control form-control-sm" 
+                        <div class="col-12 col-md-4">
+                            <input type="text" name="search" class="form-control" 
                                    placeholder="Cari nama barang..." 
                                    value="{{ request('search') }}">
                         </div>
-                        <div class="col-md-2">
-                            <select name="jenis" class="form-control form-control-sm">
+                        <div class="col-6 col-md-2">
+                            <select name="jenis" class="form-select">
                                 <option value="">Semua Jenis</option>
                                 <option value="gas" {{ request('jenis') == 'gas' ? 'selected' : '' }}>Gas</option>
                                 <option value="galon" {{ request('jenis') == 'galon' ? 'selected' : '' }}>Galon</option>
                             </select>
                         </div>
-                        <div class="col-md-2">
-                            <select name="sort_by" class="form-control form-control-sm">
+                        <div class="col-6 col-md-2">
+                            <select name="sort_by" class="form-select">
                                 <option value="id_barang" {{ request('sort_by') == 'id_barang' ? 'selected' : '' }}>ID</option>
                                 <option value="nama_barang" {{ request('sort_by') == 'nama_barang' ? 'selected' : '' }}>Nama</option>
                                 <option value="harga" {{ request('sort_by') == 'harga' ? 'selected' : '' }}>Harga</option>
                                 <option value="stok" {{ request('sort_by') == 'stok' ? 'selected' : '' }}>Stok</option>
                             </select>
                         </div>
-                        <div class="col-md-2">
-                            <select name="sort_order" class="form-control form-control-sm">
+                        <div class="col-6 col-md-2">
+                            <select name="sort_order" class="form-select">
                                 <option value="desc" {{ request('sort_order') == 'desc' ? 'selected' : '' }}>↓ Desc</option>
                                 <option value="asc" {{ request('sort_order') == 'asc' ? 'selected' : '' }}>↑ Asc</option>
                             </select>
                         </div>
-                        <div class="col-md-2">
-                            <button type="submit" class="btn btn-primary btn-sm w-100">
+                        <div class="col-6 col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
                                 <i class="fas fa-search me-1"></i> Filter
                             </button>
                         </div>
@@ -99,12 +98,12 @@
                             <thead class="table-light">
                                 <tr>
                                     <th width="5%" class="text-center">#</th>
-                                    <th>Nama Barang</th>
-                                    <th width="12%" class="text-center">Jenis</th>
-                                    <th width="15%" class="text-end">Harga</th>
-                                    <th width="12%" class="text-center">Stok</th>
-                                    <th width="20%" class="text-end">Total Nilai</th>
-                                    <th width="12%" class="text-center action-buttons">Aksi</th>
+                                    <th style="min-width: 220px;">Nama Barang</th>
+                                    <th width="10%" class="text-center">Jenis</th>
+                                    <th width="14%" class="text-end">Harga</th>
+                                    <th width="11%" class="text-center">Stok</th>
+                                    <th width="15%" class="text-end">Total Nilai</th>
+                                    <th width="11%" class="text-center action-buttons">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -120,7 +119,12 @@
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <div class="flex-shrink-0 me-2">
-                                                <i class="fas fa-{{ $barang->jenis == 'gas' ? 'fire' : 'wine-bottle' }} text-{{ $barang->jenis == 'gas' ? 'warning' : 'info' }}"></i>
+                                                @if($barang->gambar)
+                                                    <img src="{{ $barang->gambar_url }}" alt="{{ $barang->nama_barang }}"
+                                                         class="rounded object-fit-cover border" style="width: 40px; height: 40px;">
+                                                @else
+                                                    <i class="fas fa-{{ $barang->jenis == 'gas' ? 'fire' : 'wine-bottle' }} text-{{ $barang->jenis == 'gas' ? 'warning' : 'info' }}"></i>
+                                                @endif
                                             </div>
                                             <div class="flex-grow-1">
                                                 <strong>{{ $barang->nama_barang }}</strong>

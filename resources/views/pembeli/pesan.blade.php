@@ -7,11 +7,13 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <style>
+        html, body { overflow-x: hidden; font-size: 16px; line-height: 1.55; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #f8f9fc 0%, #e3e6f0 100%); min-height: 100vh; }
         .hero { background: linear-gradient(120deg, #1a3a5c, #2980b9); color: #fff; border-radius: 1rem; }
         .kartu { border: 0; border-radius: 1rem; box-shadow: 0 .35rem 1.2rem rgba(24, 36, 43, .08); }
-        .qty { width: 5.5rem; text-align: center; }
-        .btn-kirim { background: linear-gradient(135deg, #1a3a5c 0%, #2980b9 100%); border: 0; color: #fff; font-weight: 600; }
+        .qty { width: 5.5rem; min-height: 44px; text-align: center; }
+        .form-control, .form-select { min-height: 44px; font-size: 1rem; }
+        .btn-kirim { background: linear-gradient(135deg, #1a3a5c 0%, #2980b9 100%); border: 0; color: #fff; font-weight: 600; min-height: 48px; }
         .btn-kirim:hover { color: #fff; filter: brightness(1.1); }
     </style>
 </head>
@@ -24,7 +26,7 @@
 
     <div class="hero p-4 mb-4">
         <h1 class="h3 fw-bold mb-1"><i class="bi bi-fire me-2"></i>Pesan Gas &amp; Galon</h1>
-        <p class="mb-0 text-white-50">Isi formulir di bawah. Pesanan diperiksa kasir, lalu diantar kurir ke alamat Anda.</p>
+        <p class="mb-0 text-white text-opacity-75">Isi formulir di bawah. Pesanan diperiksa kasir, lalu diantar kurir ke alamat Anda.</p>
     </div>
 
     @if(session('pesanan_baru'))
@@ -77,7 +79,12 @@
             <ul class="list-group list-group-flush">
                 @forelse($barangs as $b)
                     <li class="list-group-item d-flex align-items-center gap-3 py-3">
-                        <i class="bi {{ $b->jenis === 'gas' ? 'bi-fire text-danger' : 'bi-droplet-fill text-primary' }} fs-3"></i>
+                        @if($b->gambar)
+                            <img src="{{ $b->gambar_url }}" alt="{{ $b->nama_barang }}"
+                                 class="rounded-3 object-fit-cover flex-shrink-0 border" style="width: 64px; height: 64px;">
+                        @else
+                            <i class="bi {{ $b->jenis === 'gas' ? 'bi-fire text-danger' : 'bi-droplet-fill text-primary' }} fs-3"></i>
+                        @endif
                         <div class="flex-grow-1">
                             <label class="fw-semibold" for="jumlah-{{ $b->id_barang }}">{{ $b->nama_barang }}</label>
                             <div class="small text-body-secondary">

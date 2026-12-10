@@ -9,11 +9,11 @@
 <div class="card border-0 shadow-sm" style="border-radius: 1rem;">
     <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
         <div>
-            <h2 class="h6 fw-bold mb-1">Rute Pengantaran</h2>
+            <h1 class="h5 fw-bold mb-1">Rute Pengantaran</h1>
             <div class="small text-body-secondary">Pesanan yang sedang diantar, urut sesuai nomor pesanan</div>
         </div>
         @if($mapsUrl)
-            <a href="{{ $mapsUrl }}" target="_blank" rel="noopener" class="btn btn-warning text-white fw-semibold">
+            <a href="{{ $mapsUrl }}" target="_blank" rel="noopener" class="btn btn-warning text-dark fw-semibold">
                 <i class="fas fa-route me-2"></i>Buka Rute di Google Maps
             </a>
         @endif
