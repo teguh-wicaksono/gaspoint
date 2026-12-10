@@ -621,6 +621,16 @@
             </li>
 
             @if(Auth::check() && Auth::user()->role === \App\Models\User::ROLE_PENGELOLA)
+                <li class="nav-title">Laporan</li>
+
+                <!-- Laporan Penjualan -->
+                <li class="nav-item">
+                    <a class="nav-link {{ Request::routeIs('laporan.*') ? 'active' : '' }}"
+                       href="{{ route('laporan.index') }}">
+                        <i class="nav-icon fas fa-file-invoice-dollar me-2"></i><span class="nav-label">Laporan Penjualan</span>
+                    </a>
+                </li>
+
                 <li class="nav-title">Pengantaran</li>
 
                 <!-- Peta Kurir -->
