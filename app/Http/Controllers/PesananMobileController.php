@@ -21,6 +21,7 @@ class PesananMobileController extends Controller
         $data = $request->validate([
             'firestore_id'      => 'required|integer|min:1',
             'pembeli'           => 'required|string|max:100',
+            'no_hp'             => 'nullable|string|max:20',
             'alamat'            => 'required|string|max:500',
             'metode_pembayaran' => 'required|in:COD,QRIS',
             'total_harga'       => 'required|numeric|min:0',
@@ -30,7 +31,7 @@ class PesananMobileController extends Controller
         // Kirim ulang dari mobile (jaringan putus lalu coba lagi) tidak membuat pesanan ganda.
         $pesanan = Pesanan::firstOrCreate(['firestore_id' => $data['firestore_id']], [
             'nama_pembeli'         => $data['pembeli'],
-            'no_hp'                => '-',
+            'no_hp'                => $data['no_hp'] ?? '-',
             'alamat'               => $data['alamat'],
             'metode'               => 'antar',
             'pembayaran'           => strtolower($data['metode_pembayaran']),

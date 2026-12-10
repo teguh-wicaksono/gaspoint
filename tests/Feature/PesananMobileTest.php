@@ -136,4 +136,15 @@ class PesananMobileTest extends TestCase
 
         $this->actingAs($andi)->get(route('dashboard'))->assertSee('MilikAndi')->assertSee('BelumDitugaskan')->assertDontSee('MilikBudi');
     }
+
+    public function test_mobile_order_saves_phone_number_or_dash_when_missing(): void
+    {
+        $h = $this->fakeFirebase('budi@gmail.test');
+
+        $this->postJson(route('pesanan.mobile'), $this->body(['no_hp' => '081234567890']), $h)->assertCreated();
+        $this->postJson(route('pesanan.mobile'), $this->body(['firestore_id' => 8]), $h)->assertCreated();
+
+        $this->assertSame('081234567890', Pesanan::where('firestore_id', 7)->value('no_hp'));
+        $this->assertSame('-', Pesanan::where('firestore_id', 8)->value('no_hp'));
+    }
 }
