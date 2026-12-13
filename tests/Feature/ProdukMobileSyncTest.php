@@ -6,6 +6,7 @@ use App\Models\Barang;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -71,6 +72,25 @@ class ProdukMobileSyncTest extends TestCase
 
         $galon = Barang::where('firestore_produk_id', 9)->first();
         $this->assertSame(['Galon Aqua', 'galon', 22000, 30], [$galon->nama_barang, $galon->jenis, $galon->harga, $galon->stok]);
+    }
+
+    public function test_hapus_lama_removes_unlinked_barang_but_keeps_ones_used_in_orders(): void
+    {
+        Http::fake(['firestore.googleapis.com/*' => Http::response($this->produkMobile())]);
+        $lama = Barang::create(['nama_barang' => 'Barang Lama', 'jenis' => 'gas', 'harga' => 1, 'stok' => 1]);
+        $riwayat = Barang::create(['nama_barang' => 'Barang Riwayat', 'jenis' => 'gas', 'harga' => 1, 'stok' => 1]);
+        $pesanan = DB::table('pesanan')->insertGetId([
+            'nama_pembeli' => 'A', 'no_hp' => '1', 'alamat' => '-', 'tanggal' => today(), 'total_harga' => 1, 'status' => 'selesai',
+        ]);
+        DB::table('pesanan_detail')->insert([
+            'id_pesanan' => $pesanan, 'id_barang' => $riwayat->id_barang, 'jumlah' => 1, 'harga' => 1, 'subtotal' => 1,
+        ]);
+
+        $this->artisan('produk:sinkron-mobile', ['--hapus-lama' => true, '--no-interaction' => true])->assertSuccessful();
+
+        $this->assertNull(Barang::find($lama->id_barang));
+        $this->assertNotNull(Barang::find($riwayat->id_barang));
+        $this->assertSame(2, Barang::whereNotNull('firestore_produk_id')->count()); // produk dari Firestore tetap ada
     }
 
     public function test_sync_command_fails_clearly_without_credentials(): void

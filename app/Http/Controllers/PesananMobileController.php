@@ -73,13 +73,13 @@ class PesananMobileController extends Controller
         return response()->json(['id_pesanan' => $pesanan->id_pesanan, 'kode' => $pesanan->kode], $pesanan->wasRecentlyCreated ? 201 : 200);
     }
 
-    // Status pesanan mobile mengikuti Firestore: kurir menekan Dikirim -> diproses, Selesai -> selesai;
+    // Status pesanan mobile mengikuti Firestore: kurir menerima tugas -> Bertugas; menekan Dikirim -> diproses, Selesai -> selesai;
     // pembeli (atau staf) membatalkan -> pesanan dihapus dan stok dikembalikan.
     // Status hanya maju (pending -> diproses -> selesai), jadi kiriman ulang atau datang terlambat tidak memundurkan status.
     public function status(Request $request, int $firestoreId)
     {
         $email = FirebaseToken::email($request);
-        $status = $request->validate(['status' => 'required|in:Dikirim,Selesai,Dibatalkan'])['status'];
+        $status = $request->validate(['status' => 'required|in:Ditugaskan,Dikirim,Selesai,Dibatalkan'])['status'];
         $pesanan = Pesanan::where('firestore_id', $firestoreId)->firstOrFail();
         $user = User::where('email', $email)->first();
 
@@ -89,6 +89,17 @@ class PesananMobileController extends Controller
 
         abort_unless($user && in_array($user->role, [User::ROLE_KURIR, User::ROLE_KASIR, User::ROLE_PENGELOLA], true), 403, 'Bukan akun staf');
         abort_if($user->role === User::ROLE_KURIR && $pesanan->kurir_id !== $user->id, 403, 'Pesanan ini bukan tugas Anda');
+
+        // Kurir menerima tugas di aplikasi: status web tetap pending, tampil "Bertugas". Diulang tidak berbahaya.
+        if ($status === 'Ditugaskan') {
+            abort_unless($user->role === User::ROLE_KURIR, 403, 'Hanya kurir yang menerima tugas');
+
+            if ($pesanan->status === 'pending' && ! $pesanan->diterima_kurir_at) {
+                $pesanan->update(['diterima_kurir_at' => now()]);
+            }
+
+            return response()->json(['status' => $pesanan->status]);
+        }
 
         $urutan = ['pending' => 0, 'diproses' => 1, 'selesai' => 2];
         $baru = $status === 'Selesai' ? 'selesai' : 'diproses';

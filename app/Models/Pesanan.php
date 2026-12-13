@@ -14,8 +14,8 @@ class Pesanan extends Model
 
     protected $table = 'pesanan';
     protected $primaryKey = 'id_pesanan';
-    protected $fillable = ['nama_pembeli', 'no_hp', 'alamat', 'metode', 'pembayaran', 'tanggal', 'total_harga', 'status', 'menunggu_persetujuan', 'kurir_id', 'firestore_id', 'email_pembeli', 'ringkasan_item', 'item_mobile'];
-    protected $casts = ['tanggal' => 'date', 'menunggu_persetujuan' => 'boolean', 'item_mobile' => 'array'];
+    protected $fillable = ['nama_pembeli', 'no_hp', 'alamat', 'metode', 'pembayaran', 'tanggal', 'total_harga', 'status', 'menunggu_persetujuan', 'kurir_id', 'diterima_kurir_at', 'firestore_id', 'email_pembeli', 'ringkasan_item', 'item_mobile'];
+    protected $casts = ['tanggal' => 'date', 'menunggu_persetujuan' => 'boolean', 'item_mobile' => 'array', 'diterima_kurir_at' => 'datetime'];
 
     /** Hanya pesanan yang diantar kurir (bukan beli langsung di toko). */
     public function scopeAntar($query)
@@ -53,10 +53,10 @@ class Pesanan extends Model
             ?: $this->detail->map(fn ($d) => ($d->barang->nama_barang ?? 'Barang') . ' x' . $d->jumlah)->implode(', ');
     }
 
-    /** Pesanan antar yang sudah ditugaskan ke kurir tapi belum diantar tampil "Bertugas", bukan "Pending". */
+    /** Setelah kurir menerima tugas (dan belum mengantar) tampil "Bertugas", bukan "Pending". */
     public function getStatusLabelAttribute(): string
     {
-        return $this->status === 'pending' && $this->kurir_id ? 'Bertugas' : ucfirst($this->status);
+        return $this->status === 'pending' && $this->diterima_kurir_at ? 'Bertugas' : ucfirst($this->status);
     }
 
     public function getStatusBadgeAttribute(): string
@@ -64,7 +64,7 @@ class Pesanan extends Model
         return match ($this->status_label) {
             'Selesai'  => 'bg-success',
             'Diproses' => 'bg-warning text-dark',
-            'Bertugas' => 'bg-info text-dark',
+            'Bertugas' => 'bg-primary', // teks putih bawaan Bootstrap
             default    => 'bg-secondary',
         };
     }

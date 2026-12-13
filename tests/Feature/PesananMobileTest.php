@@ -168,6 +168,25 @@ class PesananMobileTest extends TestCase
         $this->assertSame('selesai', $p->fresh()->status);
     }
 
+    public function test_kurir_accepting_task_marks_order_bertugas_and_reassign_resets_it(): void
+    {
+        $andi = $this->user(User::ROLE_KURIR, 'Andi');
+        $budi = $this->user(User::ROLE_KURIR, 'Budi');
+        $p = $this->pesananMobile(['kurir_id' => $andi->id, 'menunggu_persetujuan' => false]);
+
+        $this->assertSame('Pending', $p->status_label);
+
+        $this->dikirim('Ditugaskan', $budi->email)->assertForbidden(); // bukan tugas Budi
+        $this->dikirim('Ditugaskan', $andi->email)->assertOk()->assertJson(['status' => 'pending']);
+        $this->dikirim('Ditugaskan', $andi->email)->assertOk(); // kirim ulang tidak berbahaya
+        $this->assertSame('Bertugas', $p->fresh()->status_label);
+
+        $this->dikirim('Dikirim', $andi->email)->assertOk()->assertJson(['status' => 'diproses']);
+        $this->assertSame('Diproses', $p->fresh()->status_label);
+
+        $this->dikirim('Ditugaskan', $this->user(User::ROLE_KASIR)->email)->assertForbidden(); // hanya kurir
+    }
+
     public function test_status_only_moves_forward(): void
     {
         $kurir = $this->user(User::ROLE_KURIR, 'Andi');

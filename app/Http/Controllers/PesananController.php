@@ -202,7 +202,7 @@ class PesananController extends Controller
             return back()->with('error', 'Kurir ini sedang tidak online (tidak membagikan lokasi).');
         }
 
-        $pesanan->update(['kurir_id' => $kurirId, 'menunggu_persetujuan' => false]);
+        $pesanan->update(['kurir_id' => $kurirId, 'diterima_kurir_at' => null, 'menunggu_persetujuan' => false]);
 
         $this->notify($pesanan, 'Pesanan #' . $this->kode($pesanan) . ' ditugaskan ke kurir ' . $lokasi->user->name);
 

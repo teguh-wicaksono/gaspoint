@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 class SinkronProdukMobile extends Command
 {
-    protected $signature = 'produk:sinkron-mobile';
+    protected $signature = 'produk:sinkron-mobile {--hapus-lama : Hapus barang web yang tidak ada di Firestore dan belum pernah dipakai di pesanan}';
 
     protected $description = 'Samakan barang web dengan produk mobile (Firestore): nama, harga, jenis, dan stok mengikuti Firestore';
 
@@ -58,6 +58,10 @@ class SinkronProdukMobile extends Command
             }
         }
 
+        if ($this->option('hapus-lama')) {
+            $this->hapusBarangLama();
+        }
+
         Cache::forget('barang_stats');
 
         $this->info("Selesai: $diperbarui diperbarui, $baru ditambahkan.");
@@ -67,5 +71,32 @@ class SinkronProdukMobile extends Command
         }
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Setelah sinkron, barang yang masih belum tertaut berarti tidak ada di Firestore. Yang pernah dipakai di pesanan
+     * dibiarkan (database menolak menghapusnya dan laporan penjualan butuh riwayatnya). Riwayat stok masuk/keluar
+     * barang yang dihapus ikut terhapus (cascade).
+     */
+    private function hapusBarangLama(): void
+    {
+        $lama = Barang::whereNull('firestore_produk_id')
+            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('pesanan_detail')->whereColumn('pesanan_detail.id_barang', 'barang.id_barang'))
+            ->get();
+
+        if ($lama->isEmpty()) {
+            $this->line('Tidak ada barang lama yang bisa dihapus.');
+
+            return;
+        }
+
+        $this->line('Barang lama yang akan dihapus: '.$lama->pluck('nama_barang')->implode(', '));
+
+        if ($this->input->isInteractive() && ! $this->confirm("Hapus {$lama->count()} barang ini beserta riwayat stok masuk/keluarnya?")) {
+            return;
+        }
+
+        $lama->each->delete();
+        $this->info("{$lama->count()} barang lama dihapus.");
     }
 }
