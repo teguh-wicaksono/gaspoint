@@ -17,6 +17,8 @@ return [
     // Kunci Web API proyek Firebase milik aplikasi mobile (google-services.json > current_key).
     'firebase' => [
         'api_key' => env('FIREBASE_API_KEY'),
+        // Path file JSON akun layanan Firebase (Project settings > Service accounts); untuk menulis ke Firestore.
+        'credentials' => env('FIREBASE_CREDENTIALS'),
     ],
 
     'postmark' => [

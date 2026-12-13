@@ -53,6 +53,22 @@ class Pesanan extends Model
             ?: $this->detail->map(fn ($d) => ($d->barang->nama_barang ?? 'Barang') . ' x' . $d->jumlah)->implode(', ');
     }
 
+    /** Pesanan antar yang sudah ditugaskan ke kurir tapi belum diantar tampil "Bertugas", bukan "Pending". */
+    public function getStatusLabelAttribute(): string
+    {
+        return $this->status === 'pending' && $this->kurir_id ? 'Bertugas' : ucfirst($this->status);
+    }
+
+    public function getStatusBadgeAttribute(): string
+    {
+        return match ($this->status_label) {
+            'Selesai'  => 'bg-success',
+            'Diproses' => 'bg-warning text-dark',
+            'Bertugas' => 'bg-info text-dark',
+            default    => 'bg-secondary',
+        };
+    }
+
     public function getPembayaranLabelAttribute(): string
     {
         return self::PEMBAYARAN[$this->pembayaran] ?? '-';
@@ -119,7 +135,7 @@ class Pesanan extends Model
                     'subtotal'   => $subtotal,
                 ]);
 
-                $barang->decrement('stok', $line['jumlah']);
+                $barang->kurangiStok($line['jumlah']);
                 $total += $subtotal;
             }
 

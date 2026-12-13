@@ -65,7 +65,7 @@ class StokKeluarController extends Controller
             }
 
             StokKeluar::create($validated);
-            $barang->decrement('stok', $validated['jumlah']);
+            $barang->kurangiStok($validated['jumlah']);
 
             return $barang;
         });
@@ -108,10 +108,10 @@ class StokKeluarController extends Controller
             }
 
             if (! $barang->is($oldBarang)) {
-                $oldBarang->increment('stok', $stokKeluar->jumlah);
+                $oldBarang->tambahStok($stokKeluar->jumlah);
             }
 
-            $barang->decrement('stok', $validated['jumlah']);
+            $barang->kurangiStok($validated['jumlah']);
             $stokKeluar->update($validated);
 
             return [$stokKeluar, $barang];
@@ -137,7 +137,7 @@ class StokKeluarController extends Controller
         [$stokKeluar, $barang] = DB::transaction(function () use ($id) {
             $stokKeluar = StokKeluar::findOrFail($id);
             $barang = Barang::lockForUpdate()->findOrFail($stokKeluar->id_barang);
-            $barang->increment('stok', $stokKeluar->jumlah);
+            $barang->tambahStok($stokKeluar->jumlah);
             $stokKeluar->delete();
 
             return [$stokKeluar, $barang];

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Barang;
+use App\Support\Firestore;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
@@ -147,7 +148,7 @@ class BarangController extends Controller
 
             $gambarPath = $this->simpanGambar($request);
             
-            Barang::create([
+            $barang = Barang::create([
                 'nama_barang' => $validated['nama_barang'],
                 'jenis'       => $validated['jenis'],
                 'harga'       => $validated['harga'],
@@ -155,6 +156,7 @@ class BarangController extends Controller
                 'firestore_produk_id' => $validated['firestore_produk_id'] ?? null,
                 'gambar'      => $gambarPath,
             ]);
+            $barang->sinkronProduk(true);
             
             DB::commit();
             
@@ -234,6 +236,7 @@ class BarangController extends Controller
                 'firestore_produk_id' => $validated['firestore_produk_id'] ?? null,
                 'gambar'      => $gambarPath,
             ]);
+            $barang->sinkronProduk();
             
             DB::commit();
             
@@ -279,7 +282,11 @@ class BarangController extends Controller
             DB::beginTransaction();
             
             $gambarPath = $barang->gambar;
+            $produkMobile = $barang->firestore_produk_id;
             $barang->delete();
+            if ($produkMobile) {
+                DB::afterCommit(fn () => Firestore::hapusProduk((int) $produkMobile));
+            }
             if ($gambarPath) {
                 $this->hapusFileGambar($gambarPath);
             }

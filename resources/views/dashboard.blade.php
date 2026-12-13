@@ -107,7 +107,7 @@
                         <td class="ps-4"><span class="fw-semibold">#{{ str_pad($order->id_pesanan, 4, '0', STR_PAD_LEFT) }}</span></td>
                         <td>{{ $order->nama_pembeli }}</td>
                         <td>{{ \Carbon\Carbon::parse($order->tanggal)->format('d M Y') }}</td>
-                        <td><span class="badge {{ $order->status === 'selesai' ? 'bg-success' : ($order->status === 'diproses' ? 'bg-warning text-dark' : 'bg-secondary') }}">{{ ucfirst($order->status) }}</span></td>
+                        <td><span class="badge {{ $order->status_badge }}">{{ $order->status_label }}</span></td>
                         <td class="text-end pe-4">Rp {{ number_format($order->total_harga, 0, ',', '.') }}</td>
                     </tr>
                 @empty

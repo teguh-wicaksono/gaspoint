@@ -5,7 +5,6 @@
 @section('content')
 @php
     $rp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
-    $badge = fn ($s) => $s === 'selesai' ? 'bg-success' : ($s === 'diproses' ? 'bg-warning text-dark' : 'bg-secondary');
     $params = ['dari' => $dari->toDateString(), 'sampai' => $sampai->toDateString(), 'status' => $status];
 @endphp
 
@@ -110,7 +109,7 @@
                         <td>{{ $p->metode === 'antar' ? 'Antar' : 'Langsung' }}</td>
                         <td>{{ $p->pembayaran_label }}</td>
                         <td>{{ $p->ringkasan_barang }}</td>
-                        <td><span class="badge {{ $badge($p->status) }}">{{ ucfirst($p->status) }}</span></td>
+                        <td><span class="badge {{ $p->status_badge }}">{{ $p->status_label }}</span></td>
                         <td class="text-end">{{ $rp($p->total_harga) }}</td>
                     </tr>
                 @empty

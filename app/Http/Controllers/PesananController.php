@@ -228,7 +228,7 @@ class PesananController extends Controller
             $pesanan->load('detail');
 
             foreach ($pesanan->detail as $detail) {
-                Barang::lockForUpdate()->find($detail->id_barang)?->increment('stok', $detail->jumlah);
+                Barang::lockForUpdate()->find($detail->id_barang)?->tambahStok($detail->jumlah);
             }
 
             $pesanan->delete(); // pesanan_detail ikut terhapus (cascade)

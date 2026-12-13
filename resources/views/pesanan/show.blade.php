@@ -5,13 +5,13 @@
 @section('content')
 @php
     $kode = str_pad($pesanan->id_pesanan, 4, '0', STR_PAD_LEFT);
-    $badge = $pesanan->menunggu_persetujuan ? 'bg-danger' : ($pesanan->status === 'selesai' ? 'bg-success' : ($pesanan->status === 'diproses' ? 'bg-warning text-dark' : 'bg-secondary'));
+    $badge = $pesanan->menunggu_persetujuan ? 'bg-danger' : $pesanan->status_badge;
 @endphp
 
 <div class="card shadow-sm">
     <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <h1 class="h5 fw-bold mb-0"><i class="fas fa-receipt me-2 text-success"></i>Pesanan #{{ $kode }}</h1>
-        <span class="badge {{ $badge }}">{{ $pesanan->menunggu_persetujuan ? 'Menunggu persetujuan' : ucfirst($pesanan->status) }}</span>
+        <span class="badge {{ $badge }}">{{ $pesanan->menunggu_persetujuan ? 'Menunggu persetujuan' : $pesanan->status_label }}</span>
     </div>
 
     <div class="card-body p-4">

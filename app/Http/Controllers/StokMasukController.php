@@ -112,7 +112,7 @@ class StokMasukController extends Controller
             ]);
 
             // Update barang stock
-            $barang->increment('stok', $validated['jumlah']);
+            $barang->tambahStok($validated['jumlah']);
         });
 
         // Create notification
@@ -163,7 +163,7 @@ class StokMasukController extends Controller
             // Adjust old barang stock
             if ($oldBarang->id_barang != $validated['id_barang']) {
                 // Jika barang berubah, kurangi dari barang lama
-                $oldBarang->decrement('stok', $stokMasuk->jumlah);
+                $oldBarang->kurangiStok($stokMasuk->jumlah);
             }
             
             // Calculate difference
@@ -180,10 +180,10 @@ class StokMasukController extends Controller
             // Update new barang stock
             if ($oldBarang->id_barang != $validated['id_barang']) {
                 // Jika barang berubah, tambah ke barang baru
-                $barang->increment('stok', $validated['jumlah']);
+                $barang->tambahStok($validated['jumlah']);
             } else {
                 // Jika barang sama, adjust berdasarkan selisih
-                $barang->increment('stok', $difference);
+                $barang->tambahStok($difference);
             }
         });
 
@@ -213,7 +213,7 @@ class StokMasukController extends Controller
 
         DB::transaction(function () use ($stokMasuk, $barang) {
             // Reduce barang stock
-            $barang->decrement('stok', $stokMasuk->jumlah);
+            $barang->kurangiStok($stokMasuk->jumlah);
             
             // Delete stok masuk record
             $stokMasuk->delete();

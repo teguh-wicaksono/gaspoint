@@ -3,9 +3,6 @@
 @section('title', 'Pesanan Kasir')
 
 @section('content')
-@php
-    $badge = fn ($s) => $s === 'selesai' ? 'bg-success' : ($s === 'diproses' ? 'bg-warning text-dark' : 'bg-secondary');
-@endphp
 
 <div class="card shadow-sm">
     <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -65,7 +62,7 @@
                                 @if ($row->menunggu_persetujuan)
                                     <span class="badge bg-danger">Menunggu persetujuan</span>
                                 @else
-                                    <span class="badge {{ $badge($row->status) }}">{{ ucfirst($row->status) }}</span>
+                                    <span class="badge {{ $row->status_badge }}">{{ $row->status_label }}</span>
                                 @endif
                             </td>
                             <td class="text-center">
