@@ -26,12 +26,14 @@
                                 @csrf
                                 <button class="btn btn-sm btn-success"><i class="fas fa-check me-1"></i>Setujui</button>
                             </form>
-                            <form method="POST" action="{{ route('pesanan.destroy', $p) }}"
-                                  onsubmit="return confirm('Tolak pesanan #{{ $p->kode }}? Stok akan dikembalikan.')">
-                                @csrf
-                                @method('DELETE')
-                                <button class="btn btn-sm btn-outline-danger"><i class="fas fa-times me-1"></i>Tolak</button>
-                            </form>
+                            @unless ($p->firestore_id)
+                                <form method="POST" action="{{ route('pesanan.destroy', $p) }}"
+                                      onsubmit="return confirm('Tolak pesanan #{{ $p->kode }}? Stok akan dikembalikan.')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="btn btn-sm btn-outline-danger"><i class="fas fa-times me-1"></i>Tolak</button>
+                                </form>
+                            @endunless
                         </div>
                     </div>
                 </div>

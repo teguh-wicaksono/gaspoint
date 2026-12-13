@@ -35,6 +35,7 @@ Route::middleware('throttle:30,1')->controller(LokasiKurirController::class)->pr
 // Pesanan dari mobile dan tugas kurir mobile: token Firebase di controller.
 Route::middleware('throttle:30,1')->controller(PesananMobileController::class)->group(function () {
     Route::post('/pesanan/mobile', 'store')->name('pesanan.mobile');
+    Route::post('/pesanan/mobile/{firestoreId}/status', 'status')->whereNumber('firestoreId')->name('pesanan.mobile.status');
     Route::get('/kurir/penugasan/mobile', 'penugasan')->name('kurir.penugasan.mobile');
 });
 

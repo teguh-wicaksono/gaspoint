@@ -14,8 +14,8 @@ class Pesanan extends Model
 
     protected $table = 'pesanan';
     protected $primaryKey = 'id_pesanan';
-    protected $fillable = ['nama_pembeli', 'no_hp', 'alamat', 'metode', 'pembayaran', 'tanggal', 'total_harga', 'status', 'menunggu_persetujuan', 'kurir_id', 'firestore_id', 'ringkasan_item'];
-    protected $casts = ['tanggal' => 'date', 'menunggu_persetujuan' => 'boolean'];
+    protected $fillable = ['nama_pembeli', 'no_hp', 'alamat', 'metode', 'pembayaran', 'tanggal', 'total_harga', 'status', 'menunggu_persetujuan', 'kurir_id', 'firestore_id', 'email_pembeli', 'ringkasan_item', 'item_mobile'];
+    protected $casts = ['tanggal' => 'date', 'menunggu_persetujuan' => 'boolean', 'item_mobile' => 'array'];
 
     /** Hanya pesanan yang diantar kurir (bukan beli langsung di toko). */
     public function scopeAntar($query)
@@ -35,11 +35,14 @@ class Pesanan extends Model
         return $query->antar()->where('menunggu_persetujuan', false);
     }
 
-    /** Antrean satu kurir: pesanan miliknya + pesanan yang belum ditugaskan ke siapa pun. Selain kurir melihat semuanya. */
+    /**
+     * Antrean satu kurir: pesanan miliknya + pesanan yang belum ditugaskan ke siapa pun. Selain kurir melihat semuanya.
+     * Pesanan mobile (firestore_id) diantar lewat aplikasi kurir, jadi tidak muncul di antrean web kurir.
+     */
     public function scopeDapatDilihat($query, User $user)
     {
         return $user->role === User::ROLE_KURIR
-            ? $query->where(fn ($q) => $q->whereNull('kurir_id')->orWhere('kurir_id', $user->id))
+            ? $query->whereNull('firestore_id')->where(fn ($q) => $q->whereNull('kurir_id')->orWhere('kurir_id', $user->id))
             : $query;
     }
 

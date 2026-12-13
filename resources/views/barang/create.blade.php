@@ -47,6 +47,17 @@
                         @enderror
                     </div>
 
+                    <div class="mb-4">
+                        <label class="form-label">ID Produk Mobile <small class="text-body-secondary">(opsional)</small></label>
+                        <input type="number" name="firestore_produk_id"
+                               class="form-control @error('firestore_produk_id') is-invalid @enderror"
+                               value="{{ old('firestore_produk_id') }}" min="1">
+                        <div class="form-text">ID produk yang sama di aplikasi mobile. Bila diisi, stok barang ini otomatis berkurang saat pesanan mobile masuk dan kembali saat pembeli membatalkan.</div>
+                        @error('firestore_produk_id')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
                     <!-- 🔥 STOK AWAL -->
                     <div class="mb-4">
                         <label class="form-label">Stok Awal *</label>

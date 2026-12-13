@@ -151,6 +151,10 @@ class PesananController extends Controller
             return back()->with('error', 'Pesanan online ini belum disetujui kasir.');
         }
 
+        if ($pesanan->firestore_id) {
+            return back()->with('error', 'Status pesanan mobile mengikuti kurir di aplikasi dan tidak diubah dari web.');
+        }
+
         $next = self::NEXT_STATUS[$pesanan->status] ?? null;
 
         if ($next === null) {
@@ -210,6 +214,10 @@ class PesananController extends Controller
     // ===============================
     public function destroy(Pesanan $pesanan)
     {
+        if ($pesanan->firestore_id) {
+            return back()->with('error', 'Pesanan mobile dibatalkan dari aplikasi mobile supaya stok di mobile ikut kembali.');
+        }
+
         if ($pesanan->status === 'selesai') {
             return back()->with('error', 'Pesanan yang sudah selesai tidak dapat dihapus.');
         }

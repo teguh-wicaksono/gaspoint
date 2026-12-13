@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn (Request $request) => route($request->user()->homeRoute()));
 
         // Mobile memakai token Firebase (header Authorization), bukan sesi + CSRF.
-        $middleware->validateCsrfTokens(except: ['kurir/lokasi/mobile', 'pesanan/mobile']);
+        $middleware->validateCsrfTokens(except: ['kurir/lokasi/mobile', 'pesanan/mobile', 'pesanan/mobile/*']);
 
         $middleware->alias([
             'role' => \App\Http\Middleware\RoleMiddleware::class,

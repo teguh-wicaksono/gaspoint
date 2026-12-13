@@ -63,6 +63,19 @@
                             <td>1</td>
                             <td colspan="5">{{ $pesanan->ringkasan_item }} <span class="badge bg-info text-dark ms-1">Pesanan mobile</span></td>
                         </tr>
+                        @foreach ($pesanan->item_mobile ?? [] as $i)
+                            <tr class="small text-body-secondary">
+                                <td></td>
+                                <td colspan="5">
+                                    {{ $i['nama'] ?: 'Produk' }} x{{ $i['jumlah'] }} (ID mobile {{ $i['produk_id'] }}):
+                                    @if ($i['id_barang'])
+                                        stok web dikurangi {{ $i['dikurangi'] }}
+                                    @else
+                                        belum ditautkan ke barang web, stok web tidak berubah
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
                     @endif
                 </tbody>
                 <tfoot>
@@ -105,6 +118,10 @@
                         @csrf
                         <button class="btn btn-success">Setujui &amp; teruskan ke kurir</button>
                     </form>
+                @endif
+            @elseif ($pesanan->firestore_id)
+                @if ($pesanan->status !== 'selesai')
+                    <span class="align-self-center small text-body-secondary">Status mengikuti kurir di aplikasi mobile.</span>
                 @endif
             @elseif ($nextStatus)
                 <form method="POST" action="{{ route('pesanan.status', $pesanan) }}">

@@ -119,8 +119,11 @@ class BarangController extends Controller
             'jenis'       => ['required', Rule::in(['gas', 'galon'])],
             'harga'       => 'required|numeric|min:0|max:999999999',
             'stok'        => 'required|integer|min:0|max:999999',
+            'firestore_produk_id' => 'nullable|integer|min:1|unique:barang,firestore_produk_id',
             'gambar'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
+            'firestore_produk_id.unique'  => 'ID produk mobile ini sudah ditautkan ke barang lain',
+            'firestore_produk_id.integer' => 'ID produk mobile harus berupa angka',
             'nama_barang.required' => 'Nama barang harus diisi',
             'nama_barang.max'      => 'Nama barang maksimal 50 karakter',
             'nama_barang.unique'   => 'Nama barang sudah terdaftar',
@@ -149,6 +152,7 @@ class BarangController extends Controller
                 'jenis'       => $validated['jenis'],
                 'harga'       => $validated['harga'],
                 'stok'        => $validated['stok'],
+                'firestore_produk_id' => $validated['firestore_produk_id'] ?? null,
                 'gambar'      => $gambarPath,
             ]);
             
@@ -188,9 +192,12 @@ class BarangController extends Controller
             ],
             'jenis'        => ['required', Rule::in(['gas', 'galon'])],
             'harga'        => 'required|numeric|min:0|max:999999999',
+            'firestore_produk_id' => ['nullable', 'integer', 'min:1', Rule::unique('barang', 'firestore_produk_id')->ignore($barang->id_barang, 'id_barang')],
             'gambar'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'hapus_gambar' => 'nullable|boolean',
         ], [
+            'firestore_produk_id.unique'  => 'ID produk mobile ini sudah ditautkan ke barang lain',
+            'firestore_produk_id.integer' => 'ID produk mobile harus berupa angka',
             'nama_barang.required' => 'Nama barang harus diisi',
             'nama_barang.max'      => 'Nama barang maksimal 50 karakter',
             'nama_barang.unique'   => 'Nama barang sudah terdaftar',
@@ -224,6 +231,7 @@ class BarangController extends Controller
                 'nama_barang' => $validated['nama_barang'],
                 'jenis'       => $validated['jenis'],
                 'harga'       => $validated['harga'],
+                'firestore_produk_id' => $validated['firestore_produk_id'] ?? null,
                 'gambar'      => $gambarPath,
             ]);
             
