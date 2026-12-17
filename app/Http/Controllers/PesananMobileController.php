@@ -6,6 +6,7 @@ use App\Models\Barang;
 use App\Models\Notifikasi;
 use App\Models\Pesanan;
 use App\Models\User;
+use App\Support\Fcm;
 use App\Support\FirebaseToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -38,7 +39,8 @@ class PesananMobileController extends Controller
         ]);
 
         // Kirim ulang dari mobile (jaringan putus lalu coba lagi) tidak membuat pesanan ganda dan tidak mengurangi stok dua kali.
-        $pesanan = DB::transaction(function () use ($data, $email) {
+        $fcm = substr((string) $request->header('X-FCM-Token'), 0, 1024) ?: null;
+        $pesanan = DB::transaction(function () use ($data, $email, $fcm) {
             $pesanan = Pesanan::firstOrCreate(['firestore_id' => $data['firestore_id']], [
                 'nama_pembeli'         => $data['pembeli'],
                 'no_hp'                => $data['no_hp'] ?? '-',
@@ -50,6 +52,7 @@ class PesananMobileController extends Controller
                 'status'               => 'pending',
                 'menunggu_persetujuan' => true,
                 'email_pembeli'        => $email,
+                'fcm_token_pembeli'    => $fcm,
                 'ringkasan_item'       => $data['ringkasan_item'],
             ]);
 
@@ -106,6 +109,12 @@ class PesananMobileController extends Controller
 
         if ($urutan[$baru] > $urutan[$pesanan->status]) {
             $pesanan->update(['status' => $baru, 'menunggu_persetujuan' => false]);
+
+            Fcm::nanti(
+                $pesanan->fcm_token_pembeli,
+                $baru === 'selesai' ? 'Pesanan selesai' : 'Pesanan sedang diantar',
+                $baru === 'selesai' ? "Pesanan #{$pesanan->kode} sudah sampai. Terima kasih!" : "Kurir sedang mengantar pesanan #{$pesanan->kode}."
+            );
 
             Notifikasi::create([
                 'id_user'    => $user->id,
@@ -182,6 +191,12 @@ class PesananMobileController extends Controller
     public function penugasan(Request $request)
     {
         $kurir = LokasiKurirController::kurirDariToken($request);
+
+        // Kurir online mengirim token perangkatnya tiap kali; simpan hanya bila berubah.
+        $token = substr((string) $request->header('X-FCM-Token'), 0, 1024);
+        if ($token !== '' && $kurir->fcm_token !== $token) {
+            User::whereKey($kurir->id)->update(['fcm_token' => $token]);
+        }
 
         return response()->json([
             'penugasan' => Pesanan::where('kurir_id', $kurir->id)

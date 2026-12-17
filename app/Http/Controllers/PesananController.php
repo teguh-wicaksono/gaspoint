@@ -7,6 +7,7 @@ use App\Models\LokasiKurir;
 use App\Models\Notifikasi;
 use App\Models\Pesanan;
 use App\Models\User;
+use App\Support\Fcm;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -180,6 +181,7 @@ class PesananController extends Controller
         $pesanan->update(['menunggu_persetujuan' => false]);
 
         $this->notify($pesanan, 'Pesanan #' . $this->kode($pesanan) . ' disetujui, diteruskan ke kurir');
+        Fcm::nanti($pesanan->fcm_token_pembeli, 'Pesanan disetujui', 'Pesanan #' . $this->kode($pesanan) . ' disetujui dan sedang disiapkan.');
 
         return back()->with('success', 'Pesanan #' . $this->kode($pesanan) . ' disetujui dan diteruskan ke kurir.');
     }
@@ -205,6 +207,10 @@ class PesananController extends Controller
         $pesanan->update(['kurir_id' => $kurirId, 'diterima_kurir_at' => null, 'menunggu_persetujuan' => false]);
 
         $this->notify($pesanan, 'Pesanan #' . $this->kode($pesanan) . ' ditugaskan ke kurir ' . $lokasi->user->name);
+
+        $kode = $this->kode($pesanan);
+        Fcm::nanti(User::find($kurirId)->fcm_token, 'Tugas baru', "Antar pesanan #{$kode} untuk {$pesanan->nama_pembeli}.");
+        Fcm::nanti($pesanan->fcm_token_pembeli, 'Pesanan disetujui', "Pesanan #{$kode} disetujui, kurir {$lokasi->user->name} akan mengantar.");
 
         return back()->with('success', 'Pesanan #' . $this->kode($pesanan) . ' ditugaskan ke ' . $lokasi->user->name . '.');
     }
